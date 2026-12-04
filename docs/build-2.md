@@ -36,9 +36,7 @@
 
 ### S04: As an organizer, I want to publish and unpublish an event, so that I control when it goes public
 
-- **Given** a draft event/live event
-- **When**Option to publish/unpunlished
-- **Then**Event is removed/publishedon the event search page
+*Written by you, in pairs, during the Build 2 class. Add your three criteria here before you paste the AI prompt below.*
 
 ### S05: As an attendee, I want to search, filter and sort published events, so that I can find one I like
 

@@ -6,7 +6,6 @@ import { newId, referenceCode } from './ids.js';
 import { Queue } from './waitlistQueue.js';
 import { DomainError } from './errors.js';
 import { summarizeEvent } from './eventSearch.js';
-import { parseIsoDate } from './dates.js';
 
 export const MAX_TICKETS_PER_BOOKING = 10;
 
@@ -50,7 +49,10 @@ function getEvent(store, eventId) {
 }
 
 export function createEvent(store, { title, city, venue = '', startsAt, organizerId }) {
-  const date = new Date(parseIsoDate(startsAt, 'startsAt'));
+  const date = new Date(startsAt);
+  if (Number.isNaN(date.getTime())) {
+    throw new DomainError('VALIDATION', 'startsAt must be a valid date');
+  }
   const event = {
     id: newId(),
     organizerId,
@@ -89,12 +91,6 @@ export function publishEvent(store, eventId) {
     throw new DomainError('INVALID_STATE', 'Add at least one ticket tier before publishing');
   }
   event.status = 'published';
-  return event;
-}
-
-export function unpublishEvent(store, eventId) {
-  const event = getEvent(store, eventId);
-  event.status = 'draft';
   return event;
 }
 

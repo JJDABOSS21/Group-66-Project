@@ -3,7 +3,6 @@
 
 import { mergeSort } from './sorting.js';
 import { DomainError } from './errors.js';
-import { parseIsoDate } from './dates.js';
 
 // A summary is what the event list shows: the event plus numbers from its tiers.
 export function summarizeEvent(event, tiers) {
@@ -21,21 +20,16 @@ export function summarizeEvent(event, tiers) {
 }
 
 function parseDate(value, field, { endOfDay = false } = {}) {
-  const time = parseIsoDate(value, field);
+  const time = new Date(value).getTime();
+  if (Number.isNaN(time)) throw new DomainError('VALIDATION', `${field} must be a valid date`);
   // "2026-12-05" as an upper bound should include the whole of the 5th.
-  const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(String(value));
   return endOfDay && isDateOnly ? time + 24 * 60 * 60 * 1000 - 1 : time;
 }
 
-function normalizeText(value, field) {
-  if (value === undefined) return undefined;
-  if (typeof value !== 'string') throw new DomainError('VALIDATION', `${field} must be text`);
-  return value.trim().toLowerCase();
-}
-
 export function filterEvents(summaries, { q, city, from, to, maxPriceCents, onlyAvailable } = {}) {
-  const text = normalizeText(q, 'q');
-  const wantedCity = normalizeText(city, 'city');
+  const text = q?.trim().toLowerCase();
+  const wantedCity = city?.trim().toLowerCase();
   const fromTime = from ? parseDate(from, 'from') : undefined;
   const toTime = to ? parseDate(to, 'to', { endOfDay: true }) : undefined;
 
@@ -44,7 +38,7 @@ export function filterEvents(summaries, { q, city, from, to, maxPriceCents, only
   }
 
   return summaries.filter((event) => {
-    if (text && ![event.title, event.venue].some((field) => field.toLowerCase().includes(text))) return false;
+    if (text && !`${event.title} ${event.venue}`.toLowerCase().includes(text)) return false;
     if (wantedCity && event.city.toLowerCase() !== wantedCity) return false;
 
     const startsAt = new Date(event.startsAt).getTime();
