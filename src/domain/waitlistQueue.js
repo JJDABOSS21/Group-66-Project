@@ -1,5 +1,6 @@
 // A first-in-first-out queue built from a linked list.
-// enqueue, dequeue, peek and size are all O(1).
+// enqueue and dequeue are both O(1). With a plain array, shift() has to move
+// every remaining element, which is O(n).
 
 class Node {
   constructor(value) {
@@ -28,7 +29,6 @@ export class Queue {
     this.#size += 1;
   }
 
-  // Returns undefined when the queue is empty.
   dequeue() {
     if (!this.#head) return undefined;
     const { value } = this.#head;
@@ -38,8 +38,13 @@ export class Queue {
     return value;
   }
 
-  // Returns undefined when the queue is empty.
   peek() {
     return this.#head?.value;
+  }
+
+  toArray() {
+    const items = [];
+    for (let node = this.#head; node; node = node.next) items.push(node.value);
+    return items;
   }
 }
