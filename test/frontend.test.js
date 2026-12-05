@@ -1,27 +1,20 @@
 // Tests for the browser code that does not need a browser: money formatting,
-// the quantity rules, and the mock API (api.js). ui.js only touches the DOM
+// the quantity rules, and api.js against a real server. ui.js only touches the DOM
 // inside el() and clear(), so its pure helpers can be imported in Node.
 
-import { beforeEach, describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   clampQuantity,
   formatCountdown,
   formatPrice,
+  lagosToIso,
   maxQuantity,
+  parseNaira,
 } from '../public/js/ui.js';
-import {
-  ApiError,
-  createBooking,
-  getEvent,
-  listEvents,
-  pay,
-  resetMockData,
-  tokenizeCard,
-} from '../public/js/api.js';
-
-const rejectsWith = (promise, code) =>
-  assert.rejects(promise, (error) => error instanceof ApiError && error.code === code);
+import * as api from '../public/js/api.js';
+import { clearSession, getSession, safeNext, saveSession } from '../public/js/session.js';
+import { createTicketingServer } from '../src/server.js';
 
 describe('formatPrice', () => {
   it('shows whole cents as naira', () => {
@@ -81,106 +74,85 @@ describe('formatCountdown', () => {
   });
 });
 
-describe('mock API (same shapes as docs/api-examples.md)', () => {
-  beforeEach(() => resetMockData());
-
-  it('lists only published events, soonest first, with the summary fields', async () => {
-    const { events } = await listEvents();
-    assert.ok(events.length >= 4);
-    assert.equal(events.some((event) => event.status !== 'published'), false);
-    assert.deepEqual(events.map((e) => e.startsAt), events.map((e) => e.startsAt).sort());
-    assert.deepEqual(Object.keys(events[0]).sort(), [
-      'city', 'id', 'minPriceCents', 'seatsLeft', 'startsAt', 'status', 'tierCount', 'title', 'venue',
-    ]);
+describe('organizer input', () => {
+  it('turns naira into whole cents, or null', () => {
+    assert.equal(parseNaira('5000'), 500000);
+    assert.equal(parseNaira('19.99'), 1999);
+    assert.equal(parseNaira('0.5'), 50);
+    assert.equal(parseNaira('0'), 0);
+    for (const bad of ['', '-1', '1.999', '1,000', 'abc']) assert.equal(parseNaira(bad), null);
   });
 
-  it('searches title or venue and filters city, ignoring case', async () => {
-    assert.deepEqual((await listEvents({ q: 'JAZZ' })).events.map((e) => e.title), ['Abuja Jazz Night']);
-    assert.deepEqual((await listEvents({ q: 'eko' })).events.map((e) => e.title), ['Afrobeats Night']);
-    const lagos = (await listEvents({ city: 'lagos' })).events;
-    assert.ok(lagos.length >= 2 && lagos.every((e) => e.city === 'Lagos'));
+  it('reads a date and time as Nigerian time', () => {
+    assert.equal(new Date(lagosToIso('2026-12-12T18:00')).toISOString(), '2026-12-12T17:00:00.000Z');
+    assert.equal(lagosToIso(''), undefined);
   });
+});
 
-  it('filters by the cheapest tier and sorts by price', async () => {
-    const { events } = await listEvents({ maxPriceCents: 500000, sort: 'price' });
-    assert.ok(events.every((e) => e.minPriceCents <= 500000));
-    const prices = events.map((e) => e.minPriceCents);
-    assert.deepEqual(prices, [...prices].sort((a, b) => a - b));
-  });
-
-  it('sorts by availability, most seats first', async () => {
-    const { events } = await listEvents({ sort: 'availability' });
-    const seats = events.map((e) => e.seatsLeft);
-    assert.deepEqual(seats, [...seats].sort((a, b) => b - a));
-  });
-
-  it('rejects a bad sort or price with VALIDATION', async () => {
-    await rejectsWith(listEvents({ sort: 'popularity' }), 'VALIDATION');
-    await rejectsWith(listEvents({ maxPriceCents: 12.5 }), 'VALIDATION');
-  });
-
-  it('returns an event with its tiers and seatsLeft, and hides drafts', async () => {
-    const event = await getEvent('evt-lagos-tech');
-    assert.equal(event.tiers.length, 2);
-    for (const tier of event.tiers) assert.equal(tier.seatsLeft, tier.capacity - tier.sold);
-    await rejectsWith(getEvent('evt-draft'), 'NOT_FOUND');
-    await rejectsWith(getEvent('nope'), 'NOT_FOUND');
-  });
-
-  it('marks a sold-out tier with 0 seats left, and refuses to book it', async () => {
-    const event = await getEvent('evt-afrobeats');
-    const table = event.tiers.find((t) => t.name === 'Table for 4');
-    assert.equal(table.seatsLeft, 0);
-    await rejectsWith(createBooking({ tierId: table.id, quantity: 1 }), 'SOLD_OUT');
-  });
-
-  it('books: pending booking priced in whole cents, and the seats are taken', async () => {
-    const booking = await createBooking({ tierId: 'tier-lagos-general', quantity: 2 });
-    assert.equal(booking.status, 'pending');
-    assert.equal(booking.amountCents, 1000000);
-    assert.match(booking.reference, /^[A-HJ-NP-Z2-9]{8}$/);
-    const tier = (await getEvent('evt-lagos-tech')).tiers.find((t) => t.id === 'tier-lagos-general');
-    assert.equal(tier.seatsLeft, 58);
-  });
-
-  it('refuses more seats than are left, and changes nothing', async () => {
-    await rejectsWith(createBooking({ tierId: 'tier-lagos-vip', quantity: 3 }), 'SOLD_OUT');
-    const tier = (await getEvent('evt-lagos-tech')).tiers.find((t) => t.id === 'tier-lagos-vip');
-    assert.equal(tier.seatsLeft, 2);
-  });
-
-  it('refuses a quantity of 0, negative, fractional or above 10', async () => {
-    for (const quantity of [0, -1, 1.5, 11, '2']) {
-      await rejectsWith(createBooking({ tierId: 'tier-lagos-general', quantity }), 'VALIDATION');
+describe('where login may send you', () => {
+  it('only to our own pages', () => {
+    assert.equal(safeNext('event.html?id=abc-123'), 'event.html?id=abc-123');
+    for (const bad of ['https://evil.example', '//evil.example', 'javascript:alert(1)', null]) {
+      assert.equal(safeNext(bad), null);
     }
   });
+});
 
-  it('pays with a valid card', async () => {
-    const { reference } = await createBooking({ tierId: 'tier-lagos-general', quantity: 1 });
-    const paid = await pay(reference, { paymentToken: tokenizeCard('4242 4242 4242 4242') });
-    assert.equal(paid.status, 'paid');
-    assert.equal(paid.reference, reference);
+describe('api.js against the real server', () => {
+  const server = createTicketingServer({ tokenSecret: 'test-only-secret-that-is-long-enough-000' });
+  const realFetch = globalThis.fetch;
+  const sent = []; // the Authorization header of each call
+
+  before(async () => {
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const base = `http://127.0.0.1:${server.address().port}`;
+    // A browser resolves "/api/..." against the page; Node needs the whole URL.
+    globalThis.fetch = (path, options) => {
+      sent.push(options?.headers?.authorization);
+      return realFetch(`${base}${path}`, options);
+    };
   });
 
-  it('declines a bad card, keeps the booking pending, and lets the person try again', async () => {
-    const { reference } = await createBooking({ tierId: 'tier-lagos-general', quantity: 1 });
-    const declined = tokenizeCard('4000 0000 0000 0002');
-    await rejectsWith(pay(reference, { paymentToken: declined }), 'PAYMENT_DECLINED');
-    const retry = await pay(reference, { paymentToken: tokenizeCard('4242424242424242') });
-    assert.equal(retry.status, 'paid');
+  after(async () => {
+    globalThis.fetch = realFetch;
+    clearSession();
+    await new Promise((resolve) => server.close(resolve));
   });
 
-  it('refuses to pay twice', async () => {
-    const { reference } = await createBooking({ tierId: 'tier-lagos-general', quantity: 1 });
-    await pay(reference, { paymentToken: 'tok_success' });
-    await rejectsWith(pay(reference, { paymentToken: 'tok_success' }), 'INVALID_TRANSITION');
+  const account = (email, role) => api.signup({ email, role, password: 'correct horse' });
+
+  it('runs the whole path: publish as organizer, then book and pay as attendee', async () => {
+    saveSession(await account('org@example.com', 'organizer'));
+    const event = await api.createEvent({ title: 'Gala', city: 'Lagos', startsAt: lagosToIso('2027-01-01T18:00') });
+    const tier = await api.addTier(event.id, { name: 'General', priceCents: 500000, capacity: 5 });
+    await api.publishEvent(event.id);
+    assert.equal((await api.listMyEvents()).events.length, 1);
+
+    saveSession(await account('ada@example.com', 'attendee'));
+    assert.equal((await api.getMe()).user.role, 'attendee');
+    assert.equal((await api.listEvents({ q: 'gala', sort: 'price' })).events.length, 1);
+    const booking = await api.createBooking({ tierId: tier.id, quantity: 2 });
+    await assert.rejects(api.pay(booking.reference, { paymentToken: 'tok_declined' }), { code: 'PAYMENT_DECLINED', status: 402 });
+    await api.pay(booking.reference, { paymentToken: api.tokenizeCard('4242 4242 4242 4242') });
+
+    const [mine] = (await api.listMyBookings()).bookings;
+    assert.deepEqual([mine.status, mine.eventTitle, mine.tierName], ['paid', 'Gala', 'General']);
+    assert.equal(sent.at(-1), `Bearer ${getSession().token}`);
   });
 
-  it('gives an ApiError the same code and status as the real API', async () => {
-    await assert.rejects(
-      createBooking({ tierId: 'tier-afro-table', quantity: 1 }),
-      (error) => error.code === 'SOLD_OUT' && error.status === 409,
-    );
-    await assert.rejects(pay('NOPE1234', { paymentToken: 'tok_success' }), (error) => error.code === 'NOT_FOUND' && error.status === 404);
+  it('forgets a token the server refuses', async () => {
+    saveSession({ token: 'not.a.token', user: { role: 'attendee' } });
+    await assert.rejects(api.listMyBookings(), { code: 'UNAUTHENTICATED', status: 401 });
+    assert.equal(getSession(), null);
+  });
+
+  it('reports an unreachable server as an ApiError', async () => {
+    const working = globalThis.fetch;
+    globalThis.fetch = () => Promise.reject(new TypeError('fetch failed'));
+    try {
+      await assert.rejects(api.listEvents(), (error) => error instanceof api.ApiError && error.code === 'NETWORK');
+    } finally {
+      globalThis.fetch = working;
+    }
   });
 });

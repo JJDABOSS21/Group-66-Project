@@ -1,5 +1,6 @@
 // The ONLY file the pages use to get or change data. Pages never call fetch.
 //
+<<<<<<< HEAD
 // Every function returns a promise that resolves with the same shape as the
 // real API in docs/api-examples.md, and rejects with an ApiError that has the
 // same { code, message } as the real error body. For now the data comes from
@@ -24,10 +25,24 @@ export class ApiError extends Error {
     this.name = 'ApiError';
     this.code = code;
     this.status = STATUS_BY_CODE[code] ?? 400;
+=======
+// Every function resolves with the body the API in docs/api-examples.md sends,
+// and rejects with an ApiError carrying its { code, message } and status.
+
+import { clearSession, getToken } from './session.js';
+
+export class ApiError extends Error {
+  constructor(code, message, status = 0) {
+    super(message);
+    this.name = 'ApiError';
+    this.code = code;
+    this.status = status;
+>>>>>>> build-7
   }
 }
 
 export const SORT_OPTIONS = ['date', 'price', 'availability'];
+<<<<<<< HEAD
 const MAX_TICKETS_PER_BOOKING = 10;
 const SUCCESS_TOKEN = 'tok_success';
 const DECLINED_TOKEN = 'tok_declined';
@@ -163,11 +178,69 @@ export async function pay(reference, { paymentToken }) {
   booking.paidAt = new Date().toISOString();
   return copy(booking);
 }
+=======
+
+async function request(method, path, body) {
+  const headers = {};
+  const token = getToken();
+  if (token) headers.authorization = `Bearer ${token}`;
+  if (body !== undefined) headers['content-type'] = 'application/json';
+
+  let response;
+  try {
+    response = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch {
+    throw new ApiError('NETWORK', 'Could not reach the server. Check your connection and try again.');
+  }
+
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new ApiError('BAD_RESPONSE', 'The server sent an unreadable answer.', response.status);
+  }
+  if (!response.ok) {
+    const { code = 'UNKNOWN', message = 'Something went wrong' } = data?.error ?? {};
+    // An expired or broken token: forget it, so the page offers to log in again.
+    if (code === 'UNAUTHENTICATED') clearSession();
+    throw new ApiError(code, message, response.status);
+  }
+  return data;
+}
+
+const part = encodeURIComponent;
+
+export const signup = ({ email, password, role }) => request('POST', '/api/auth/signup', { email, password, role });
+export const login = ({ email, password }) => request('POST', '/api/auth/login', { email, password });
+export const getMe = () => request('GET', '/api/auth/me');
+
+export function listEvents({ q, city, maxPriceCents, sort } = {}) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries({ q, city, maxPriceCents, sort })) {
+    if (value !== undefined && value !== '') query.set(key, String(value));
+  }
+  return request('GET', query.size ? `/api/events?${query}` : '/api/events');
+}
+export const getEvent = (eventId) => request('GET', `/api/events/${part(eventId)}`);
+
+export const listMyEvents = () => request('GET', '/api/organizer/events');
+export const createEvent = (event) => request('POST', '/api/events', event);
+export const addTier = (eventId, tier) => request('POST', `/api/events/${part(eventId)}/tiers`, tier);
+export const publishEvent = (eventId) => request('POST', `/api/events/${part(eventId)}/publish`);
+export const unpublishEvent = (eventId) => request('POST', `/api/events/${part(eventId)}/unpublish`);
+
+export const listMyBookings = () => request('GET', '/api/bookings');
+export const createBooking = ({ tierId, quantity }) => request('POST', '/api/bookings', { tierId, quantity });
+export const pay = (reference, { paymentToken }) =>
+  request('POST', `/api/bookings/${part(reference)}/pay`, { paymentToken });
+export const cancelBooking = (reference) => request('POST', `/api/bookings/${part(reference)}/cancel`);
+>>>>>>> build-7
 
 // Stands in for the payment provider's browser code, which turns card details
 // into a token so OUR code never handles the card number (see
 // src/lib/mockPaymentGateway.js). Test card numbers:
 //   4242 4242 4242 4242  -> tok_success (paid)
+<<<<<<< HEAD
 //   anything else        -> tok_declined (the real mock gateway also declines any other token)
 export function tokenizeCard(cardNumber) {
   return String(cardNumber).replace(/\D/g, '') === '4242424242424242' ? SUCCESS_TOKEN : DECLINED_TOKEN;
@@ -178,4 +251,9 @@ function newReference() {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const bytes = crypto.getRandomValues(new Uint8Array(8));
   return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join('');
+=======
+//   anything else        -> tok_declined
+export function tokenizeCard(cardNumber) {
+  return String(cardNumber).replace(/\D/g, '') === '4242424242424242' ? 'tok_success' : 'tok_declined';
+>>>>>>> build-7
 }

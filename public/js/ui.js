@@ -90,3 +90,23 @@ export function clampQuantity(value, max) {
   if (!Number.isFinite(wanted)) return Math.min(1, max);
   return Math.min(Math.max(wanted, 1), max);
 }
+<<<<<<< HEAD
+=======
+
+// "2500" or "2500.50" naira -> whole cents, without floating-point sums.
+// null if it is not an amount of money.
+export function parseNaira(text) {
+  const match = /^(\d{1,12})(?:\.(\d{1,2}))?$/.exec(String(text).trim());
+  return match ? Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0')) : null;
+}
+
+// A datetime-local value, read as Nigerian time (UTC+1, no daylight saving), to
+// match formatDate. undefined if empty.
+export function lagosToIso(local) {
+  return local ? `${local}:00+01:00` : undefined;
+}
+
+export function errorBox(message, extra = []) {
+  return el('div', { class: 'message message-error', role: 'alert' }, [el('p', {}, message), ...extra]);
+}
+>>>>>>> build-7

@@ -11,8 +11,13 @@ const errorResponse = (description, codes) => ({
   ...json(ref('Error')),
 });
 
+<<<<<<< HEAD
 // Calls that need to know who you are. Scalar shows an "x-user-id" box for these.
 const asUser = [{ UserId: [] }];
+=======
+// Calls that need a login. Scalar shows a "Bearer token" box for these.
+const asUser = [{ BearerAuth: [] }];
+>>>>>>> build-7
 const anyone = [];
 const eventIdParam = { name: 'id', in: 'path', required: true, description: 'Event id', schema: { type: 'string' } };
 const referenceParam = {
@@ -25,8 +30,13 @@ const referenceParam = {
 
 const errors = {
   validation: errorResponse('The input is missing or wrong.', ['VALIDATION', 'INVALID_JSON']),
+<<<<<<< HEAD
   unauthenticated: errorResponse('No `x-user-id` header.', ['UNAUTHENTICATED']),
   forbidden: errorResponse('You are not the owner.', ['FORBIDDEN']),
+=======
+  unauthenticated: errorResponse('The token is missing, invalid or expired.', ['UNAUTHENTICATED']),
+  forbidden: errorResponse('Your role may not do this, or the event is not yours.', ['FORBIDDEN']),
+>>>>>>> build-7
   notFound: errorResponse('It does not exist (or is a draft you cannot see).', ['NOT_FOUND']),
 };
 
@@ -34,6 +44,7 @@ export const openApiDocument = {
   openapi: '3.1.0',
   info: {
     title: 'Event Ticketing API',
+<<<<<<< HEAD
     version: '0.5.0',
     description: [
       'The Build 4 API: create events and ticket tiers, publish them, search, book, pay with a mock card and cancel.',
@@ -41,6 +52,15 @@ export const openApiDocument = {
       'Since Build 5, data is stored in **SQLite** (`data/ticketing.db`) and survives a restart. When many people book the last seats at the same moment, exactly enough of them succeed and the rest get `SOLD_OUT`.',
       '',
       '**Who you are.** Until Build 7 adds login, send an `x-user-id` header on every call that changes data.',
+=======
+    version: '0.7.0',
+    description: [
+      'Sign up, log in, create events and ticket tiers, publish them, search, book, pay with a mock card and cancel.',
+      '',
+      'Since Build 5, data is stored in **SQLite** (`data/ticketing.db`) and survives a restart. When many people book the last seats at the same moment, exactly enough of them succeed and the rest get `SOLD_OUT`.',
+      '',
+      '**Who you are.** Sign up or log in, then send `Authorization: Bearer <token>`. Events need an organizer account; bookings need an attendee account.',
+>>>>>>> build-7
       '',
       '**Money** is always a whole number of the smallest unit (kobo or cents): `500000` is 5,000.00.',
       '',
@@ -49,11 +69,74 @@ export const openApiDocument = {
   },
   servers: [{ url: '/', description: 'This server' }],
   tags: [
+<<<<<<< HEAD
     { name: 'Events', description: 'Organizers create and publish events. Anyone can search published ones.' },
     { name: 'Bookings', description: 'Attendees book, pay and cancel. Only the person who made a booking can see or change it.' },
     { name: 'System' },
   ],
   paths: {
+=======
+    { name: 'Auth', description: 'Accounts and login tokens.' },
+    { name: 'Events', description: 'Organizers create and publish events. Anyone can search published ones.' },
+    { name: 'Bookings', description: 'Attendees book, pay and cancel. To anyone else a booking does not exist (`NOT_FOUND`).' },
+    { name: 'System' },
+  ],
+  paths: {
+    '/api/auth/signup': {
+      post: {
+        tags: ['Auth'],
+        summary: 'Sign up',
+        operationId: 'signup',
+        security: anyone,
+        requestBody: { required: true, ...json(ref('NewAccount')) },
+        responses: {
+          201: { description: 'The new account and its token.', ...json(ref('Session')) },
+          400: errors.validation,
+          409: errorResponse('The email is taken.', ['EMAIL_TAKEN']),
+        },
+      },
+    },
+    '/api/auth/login': {
+      post: {
+        tags: ['Auth'],
+        summary: 'Log in',
+        operationId: 'login',
+        security: anyone,
+        requestBody: { required: true, ...json(ref('Credentials')) },
+        responses: {
+          200: { description: 'The account and a token.', ...json(ref('Session')) },
+          400: errors.validation,
+          401: errorResponse('Wrong password or unknown email.', ['INVALID_CREDENTIALS']),
+        },
+      },
+    },
+    '/api/auth/me': {
+      get: {
+        tags: ['Auth'],
+        summary: 'Who am I',
+        operationId: 'me',
+        security: asUser,
+        responses: {
+          200: { description: 'The logged-in user.', ...json({ type: 'object', properties: { user: ref('User') } }) },
+          401: errors.unauthenticated,
+        },
+      },
+    },
+    '/api/organizer/events': {
+      get: {
+        tags: ['Events'],
+        summary: 'List my events',
+        description: 'The organizer\'s own events, drafts included.',
+        operationId: 'listOwnEvents',
+        security: asUser,
+        responses: {
+          200: { description: 'Your events.', ...json({ type: 'object', properties: { events: { type: 'array', items: ref('EventDetail') } } }) },
+          401: errors.unauthenticated,
+          403: errors.forbidden,
+        },
+      },
+    },
+>>>>>>> build-7
     '/health': {
       get: {
         tags: ['System'],
@@ -75,6 +158,10 @@ export const openApiDocument = {
           201: { description: 'The new draft event.', ...json(ref('EventDetail')) },
           400: errors.validation,
           401: errors.unauthenticated,
+<<<<<<< HEAD
+=======
+          403: errors.forbidden,
+>>>>>>> build-7
         },
       },
       get: {
@@ -117,8 +204,13 @@ export const openApiDocument = {
         summary: 'View an event',
         description: 'A published event, or your own draft. Includes each tier with its seats left.',
         operationId: 'getEvent',
+<<<<<<< HEAD
         // Anyone can view a published event; send x-user-id to see your own draft.
         security: [{}, { UserId: [] }],
+=======
+        // Anyone can view a published event; send your token to see your own draft.
+        security: [{}, { BearerAuth: [] }],
+>>>>>>> build-7
         parameters: [eventIdParam],
         responses: { 200: { description: 'The event and its tiers.', ...json(ref('EventDetail')) }, 404: errors.notFound },
       },
@@ -175,6 +267,21 @@ export const openApiDocument = {
       },
     },
     '/api/bookings': {
+<<<<<<< HEAD
+=======
+      get: {
+        tags: ['Bookings'],
+        summary: 'List my bookings',
+        description: 'Only the caller\'s bookings, newest first, with the event and tier names. (S13)',
+        operationId: 'listOwnBookings',
+        security: asUser,
+        responses: {
+          200: { description: 'Your bookings.', ...json({ type: 'object', properties: { bookings: { type: 'array', items: ref('Booking') } } }) },
+          401: errors.unauthenticated,
+          403: errors.forbidden,
+        },
+      },
+>>>>>>> build-7
       post: {
         tags: ['Bookings'],
         summary: 'Book tickets',
@@ -186,6 +293,10 @@ export const openApiDocument = {
           201: { description: 'The pending booking.', ...json(ref('Booking')) },
           400: errors.validation,
           401: errors.unauthenticated,
+<<<<<<< HEAD
+=======
+          403: errors.forbidden,
+>>>>>>> build-7
           404: errors.notFound,
           409: errorResponse('Not enough seats left, or the event is not published.', ['SOLD_OUT', 'INVALID_STATE']),
         },
@@ -260,6 +371,7 @@ export const openApiDocument = {
   },
   components: {
     securitySchemes: {
+<<<<<<< HEAD
       UserId: {
         type: 'apiKey',
         in: 'header',
@@ -268,6 +380,35 @@ export const openApiDocument = {
       },
     },
     schemas: {
+=======
+      BearerAuth: {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        description: 'The `token` returned by signup or login.',
+      },
+    },
+    schemas: {
+      Credentials: {
+        type: 'object',
+        required: ['email', 'password'],
+        properties: { email: { type: 'string', format: 'email' }, password: { type: 'string', writeOnly: true } },
+      },
+      NewAccount: {
+        type: 'object',
+        required: ['email', 'password'],
+        properties: {
+          email: { type: 'string', format: 'email' },
+          password: { type: 'string', minLength: 8, maxLength: 200, writeOnly: true },
+          role: { type: 'string', enum: ['attendee', 'organizer', 'staff'], default: 'attendee' },
+        },
+      },
+      User: {
+        type: 'object',
+        properties: { id: { type: 'string' }, email: { type: 'string' }, role: { type: 'string' } },
+      },
+      Session: { type: 'object', properties: { token: { type: 'string' }, user: ref('User') } },
+>>>>>>> build-7
       Error: {
         type: 'object',
         required: ['error'],
@@ -353,6 +494,12 @@ export const openApiDocument = {
           createdAt: { type: 'string', format: 'date-time' },
           paidAt: { type: 'string', format: 'date-time' },
           cancelledAt: { type: 'string', format: 'date-time' },
+<<<<<<< HEAD
+=======
+          eventTitle: { type: 'string', description: 'Only in the list of my bookings.' },
+          eventStartsAt: { type: 'string', format: 'date-time', description: 'Only in the list of my bookings.' },
+          tierName: { type: 'string', description: 'Only in the list of my bookings.' },
+>>>>>>> build-7
         },
       },
     },

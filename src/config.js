@@ -10,3 +10,10 @@ if (!Number.isInteger(PORT) || PORT < 0 || PORT > 65535) {
 // Where the server keeps its SQLite file. data/ is in .gitignore.
 const DEFAULT_DATABASE_PATH = fileURLToPath(new URL('../data/ticketing.db', import.meta.url));
 export const DATABASE_PATH = process.env.DATABASE_PATH || DEFAULT_DATABASE_PATH;
+<<<<<<< HEAD
+=======
+
+// Signs the login tokens. There is deliberately no default: the server refuses
+// to start without it.
+export const TOKEN_SECRET = process.env.TOKEN_SECRET;
+>>>>>>> build-7

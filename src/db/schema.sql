@@ -6,14 +6,25 @@
 -- in the JavaScript cannot store a booking for a tier that does not exist, or
 -- sell more seats than a tier has.
 
+<<<<<<< HEAD
 -- Until Build 7 adds signup, a user row is created the first time an id is
 -- seen (in the x-user-id header). name, email and role are filled in later.
+=======
+-- Signup fills in email, role and password_hash (a scrypt hash, never the
+-- password). Rows without them are placeholders (seed data, or databases from
+-- before Build 7) and nobody can log in as them.
+>>>>>>> build-7
 CREATE TABLE IF NOT EXISTS users (
   id          TEXT PRIMARY KEY,
   name        TEXT,
   email       TEXT UNIQUE,
   role        TEXT CHECK (role IN ('organizer', 'attendee', 'staff')),
+<<<<<<< HEAD
   created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+=======
+  created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  password_hash TEXT
+>>>>>>> build-7
 );
 
 CREATE TABLE IF NOT EXISTS events (

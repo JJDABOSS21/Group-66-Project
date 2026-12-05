@@ -10,9 +10,11 @@ import { createMockPaymentGateway } from '../src/lib/mockPaymentGateway.js';
 import { createMemoryRepository } from '../src/repositories/memory.js';
 import { createSqliteRepository } from '../src/repositories/sqlite.js';
 
-const ORGANIZER = 'org-1';
+// Names for the three accounts every test starts with.
+const ORGANIZER = 'org';
 const ADA = 'ada';
 const BAYO = 'bayo';
+const SECRET = 'test-only-secret-that-is-long-enough-000';
 
 const REPOSITORIES = { memory: createMemoryRepository, sqlite: createSqliteRepository };
 
@@ -21,17 +23,27 @@ for (const [name, makeRepository] of Object.entries(REPOSITORIES)) {
     let server;
     let baseUrl;
     let gateway;
+    let accounts; // name -> { token, user }
+
+    async function signUpEveryone() {
+      accounts = {};
+      for (const [who, role] of [[ORGANIZER, 'organizer'], [ADA, 'attendee'], [BAYO, 'attendee']]) {
+        const body = { email: `${who}@example.com`, password: 'correct horse', role };
+        accounts[who] = (await call('POST', '/api/auth/signup', { body })).body;
+      }
+    }
 
     // A fresh server for every test, so no test depends on another.
     beforeEach(async () => {
       if (server) await new Promise((resolve) => server.close(resolve));
       gateway = createMockPaymentGateway();
-      server = createTicketingServer({ repository: makeRepository(), paymentGateway: gateway });
+      server = createTicketingServer({ repository: makeRepository(), paymentGateway: gateway, tokenSecret: SECRET });
       await new Promise((resolve, reject) => {
         server.once('error', reject);
         server.listen(0, '127.0.0.1', resolve);
       });
       baseUrl = `http://127.0.0.1:${server.address().port}`;
+      await signUpEveryone();
     });
 
     after(async () => {
@@ -40,7 +52,7 @@ for (const [name, makeRepository] of Object.entries(REPOSITORIES)) {
 
     async function call(method, path, { user, body } = {}) {
       const headers = {};
-      if (user) headers['x-user-id'] = user;
+      if (user) headers.authorization = `Bearer ${accounts[user].token}`;
       if (body !== undefined) headers['content-type'] = 'application/json';
       const response = await fetch(`${baseUrl}${path}`, {
         method,
@@ -95,7 +107,7 @@ for (const [name, makeRepository] of Object.entries(REPOSITORIES)) {
         const event = await createEvent();
         assert.equal(event.status, 'draft');
         assert.match(event.id, /^[0-9a-f-]{36}$/);
-        assert.equal(event.organizerId, ORGANIZER);
+        assert.equal(event.organizerId, accounts[ORGANIZER].user.id);
         const list = await call('GET', '/api/events');
         assert.deepEqual(list.body.events, []);
       });
@@ -119,7 +131,7 @@ for (const [name, makeRepository] of Object.entries(REPOSITORIES)) {
         });
       }
 
-      it('requires the x-user-id header', async () => {
+      it('requires a token', async () => {
         const result = await call('POST', '/api/events', { body: { title: 'T', city: 'Lagos', startsAt: '2026-12-05' } });
         assertError(result, 401, 'UNAUTHENTICATED');
       });
@@ -317,9 +329,10 @@ for (const [name, makeRepository] of Object.entries(REPOSITORIES)) {
       it('two pay requests at the same moment still charge only once', async () => {
         const slowGateway = createMockPaymentGateway({ delayMs: 20 });
         await new Promise((resolve) => server.close(resolve));
-        server = createTicketingServer({ repository: makeRepository(), paymentGateway: slowGateway });
+        server = createTicketingServer({ repository: makeRepository(), paymentGateway: slowGateway, tokenSecret: SECRET });
         await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
         baseUrl = `http://127.0.0.1:${server.address().port}`;
+        await signUpEveryone();
 
         const booking = await pendingBooking();
         const results = await Promise.all([pay(ADA, booking.reference), pay(ADA, booking.reference)]);
@@ -329,7 +342,7 @@ for (const [name, makeRepository] of Object.entries(REPOSITORIES)) {
 
       it('only the person who made the booking can pay for it', async () => {
         const booking = await pendingBooking();
-        assertError(await pay(BAYO, booking.reference), 403, 'FORBIDDEN');
+        assertError(await pay(BAYO, booking.reference), 404, 'NOT_FOUND');
         assertError(await pay(undefined, booking.reference), 401, 'UNAUTHENTICATED');
       });
 
@@ -363,7 +376,7 @@ for (const [name, makeRepository] of Object.entries(REPOSITORIES)) {
       it("refuses to cancel someone else's booking", async () => {
         const { tier } = await publishedEventWithTier();
         const booking = (await book(ADA, tier.id, 1)).body;
-        assertError(await call('POST', `/api/bookings/${booking.reference}/cancel`, { user: BAYO }), 403, 'FORBIDDEN');
+        assertError(await call('POST', `/api/bookings/${booking.reference}/cancel`, { user: BAYO }), 404, 'NOT_FOUND');
       });
     });
   });

@@ -8,7 +8,7 @@ import { requireDate, requireText, requireWholeNumber } from '../domain/validati
 
 export function requireActor(actorId) {
   if (typeof actorId !== 'string' || actorId.trim() === '') {
-    throw new DomainError('UNAUTHENTICATED', 'Say who you are with the x-user-id header');
+    throw new DomainError('UNAUTHENTICATED', 'Log in first');
   }
   return actorId.trim();
 }
@@ -98,6 +98,13 @@ export function createEventService({ repository }) {
         throw new DomainError('NOT_FOUND', 'Event not found');
       }
       return withTiers(event);
+    },
+
+    // An organizer's own events, drafts included.
+    async listOwnEvents(actorId) {
+      const organizerId = requireActor(actorId);
+      const own = (await repository.listEvents()).filter((event) => event.organizerId === organizerId);
+      return Promise.all(own.map(withTiers));
     },
 
     async searchPublishedEvents(criteria = {}, sortBy = 'date') {

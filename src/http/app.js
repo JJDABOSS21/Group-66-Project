@@ -29,15 +29,27 @@ const STATUS_BY_CODE = {
   INVALID_PATH: 400,
   UNAUTHENTICATED: 401,
   PAYMENT_DECLINED: 402,
+<<<<<<< HEAD
   FORBIDDEN: 403,
   NOT_FOUND: 404,
+=======
+  INVALID_CREDENTIALS: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  EMAIL_TAKEN: 409,
+>>>>>>> build-7
   SOLD_OUT: 409,
   INVALID_STATE: 409,
   INVALID_TRANSITION: 409,
 };
 
 function sendJson(response, status, body) {
+<<<<<<< HEAD
   response.writeHead(status, { 'content-type': 'application/json; charset=utf-8' });
+=======
+  // no-store: these answers can hold tokens and private bookings.
+  response.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+>>>>>>> build-7
   response.end(JSON.stringify(body));
 }
 

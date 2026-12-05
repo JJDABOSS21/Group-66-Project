@@ -2,7 +2,12 @@
 // Data comes only from api.js. The page is event.html?id=<event id>.
 
 import { createBooking, getEvent, pay, tokenizeCard } from '../api.js';
+<<<<<<< HEAD
 import { clampQuantity, clear, el, formatCountdown, formatDate, formatPrice, maxQuantity } from '../ui.js';
+=======
+import { getUser, loginUrl, renderNav } from '../session.js';
+import { clampQuantity, clear, el, errorBox, formatCountdown, formatDate, formatPrice, maxQuantity } from '../ui.js';
+>>>>>>> build-7
 
 // How long seats are held for an unpaid booking. The API has no expiry yet
 // (it arrives in Build 8), so the page counts from the booking's createdAt.
@@ -21,8 +26,17 @@ function stopCountdown() {
   countdownTimer = undefined;
 }
 
+<<<<<<< HEAD
 function errorBox(message, extra = []) {
   return el('div', { class: 'message message-error', role: 'alert' }, [el('p', {}, message), ...extra]);
+=======
+// An error from a booking or payment call, with a way back in if the login ran out.
+function actionError(caught) {
+  if (caught.code !== 'UNAUTHENTICATED') return errorBox(caught.message);
+  renderNav();
+  const next = `event.html?id=${currentEvent.id}`;
+  return errorBox('Please log in as an attendee to continue.', [el('p', {}, [el('a', { href: loginUrl(next) }, 'Log in')])]);
+>>>>>>> build-7
 }
 
 // ---------- tiers ----------
@@ -108,7 +122,11 @@ function tierCard(tier, { locked }) {
         clear(pageNotice);
         pageNotice.append(errorBox(`${caught.message}. The ticket numbers below are up to date.`));
       } else {
+<<<<<<< HEAD
         error.append(errorBox(caught.message));
+=======
+        error.append(actionError(caught));
+>>>>>>> build-7
       }
     }
   });
@@ -243,7 +261,11 @@ function startCheckout(booking, tier) {
         status.append(errorBox('Your card was declined. Check the number or try another card, then press Pay again.'));
         cardInput.focus();
       } else {
+<<<<<<< HEAD
         status.append(errorBox(caught.message));
+=======
+        status.append(actionError(caught));
+>>>>>>> build-7
       }
     }
   });
@@ -281,6 +303,10 @@ function renderEvent(event) {
 }
 
 async function init() {
+<<<<<<< HEAD
+=======
+  renderNav();
+>>>>>>> build-7
   const id = new URLSearchParams(window.location.search).get('id');
   if (!id) {
     clear(root);

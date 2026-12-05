@@ -13,8 +13,13 @@
     <script>
       Scalar.createApiReference('#app', {
         url: '/openapi.json',
+<<<<<<< HEAD
         // Pre-select the x-user-id header so "Test Request" works straight away.
         authentication: { preferredSecurityScheme: 'UserId' },
+=======
+        // Pre-select the bearer token box: paste a token from signup or login.
+        authentication: { preferredSecurityScheme: 'BearerAuth' },
+>>>>>>> build-7
       });
     </script>
   </body>

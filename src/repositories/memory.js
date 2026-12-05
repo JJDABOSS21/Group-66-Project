@@ -12,8 +12,27 @@ export function createMemoryRepository() {
   const events = new Map(); // eventId -> event
   const tiers = new Map(); // tierId -> tier
   const bookings = new Map(); // reference -> booking  (O(1) lookup by reference)
+<<<<<<< HEAD
 
   return {
+=======
+  const users = new Map(); // userId -> user
+
+  return {
+    // false if the email is already registered. No await between check and save.
+    async insertUser(user) {
+      if ([...users.values()].some((other) => other.email === user.email)) return false;
+      users.set(user.id, copy(user));
+      return true;
+    },
+    async findUserByEmail(email) {
+      return copy([...users.values()].find((user) => user.email === email));
+    },
+    async findUserById(id) {
+      return copy(users.get(id));
+    },
+
+>>>>>>> build-7
     async insertEvent(event) {
       events.set(event.id, copy(event));
       return copy(event);
@@ -67,6 +86,12 @@ export function createMemoryRepository() {
     async findBookingByReference(reference) {
       return copy(bookings.get(reference));
     },
+<<<<<<< HEAD
+=======
+    async listBookingsForUser(userId) {
+      return [...bookings.values()].filter((booking) => booking.userId === userId).map(copy);
+    },
+>>>>>>> build-7
     async updateBooking(booking) {
       bookings.set(booking.reference, copy(booking));
       return copy(booking);
