@@ -1,0 +1,57 @@
+{
+  "v": 1,
+  "id": "build-4-local",
+  "name": "Event Ticketing (local)",
+  "variables": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "secret": false
+    },
+    {
+      "key": "demoPassword",
+      "value": "",
+      "secret": true
+    },
+    {
+      "key": "organizerToken",
+      "value": "",
+      "secret": true
+    },
+    {
+      "key": "attendeeToken",
+      "value": "",
+      "secret": true
+    },
+    {
+      "key": "otherAttendeeToken",
+      "value": "",
+      "secret": true
+    },
+    {
+      "key": "eventId",
+      "value": "",
+      "secret": false
+    },
+    {
+      "key": "tierId",
+      "value": "",
+      "secret": false
+    },
+    {
+      "key": "smallTierId",
+      "value": "",
+      "secret": false
+    },
+    {
+      "key": "reference",
+      "value": "",
+      "secret": false
+    },
+    {
+      "key": "cancelReference",
+      "value": "",
+      "secret": false
+    }
+  ]
+}

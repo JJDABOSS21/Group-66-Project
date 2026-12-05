@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Event Ticketing: browse events</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script type="module" src="js/pages/home.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to events</a>
+    <header class="site-header">
+      <div class="container">
+        <a class="site-title" href="index.html">Event Ticketing</a>
+        <nav id="nav" class="site-nav" aria-label="Account"></nav>
+      </div>
+    </header>
+
+    <main id="main" class="container">
+      <h1>Find an event</h1>
+
+      <form id="filters" class="filters" role="search" aria-label="Search events" novalidate>
+        <div class="field">
+          <label for="q">Search by title or venue</label>
+          <input id="q" name="q" type="search" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="city">City</label>
+          <select id="city" name="city">
+            <option value="">All cities</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="max-price">Maximum price (₦)</label>
+          <input id="max-price" name="maxPrice" type="number" min="0" step="1" inputmode="numeric" aria-describedby="max-price-error">
+          <p id="max-price-error" class="field-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="sort">Sort by</label>
+          <select id="sort" name="sort">
+            <option value="date">Date (soonest first)</option>
+            <option value="price">Price (cheapest first)</option>
+            <option value="availability">Availability (most seats first)</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button type="submit" class="button">Search</button>
+          <button type="button" id="clear-filters" class="button button-secondary">Clear filters</button>
+        </div>
+      </form>
+
+      <p id="result-count" class="result-count" role="status"></p>
+      <div id="results" aria-busy="true"></div>
+    </main>
+
+    <footer class="container site-footer">
+      <p>Payments are simulated: no real money moves. <a href="docs">API docs</a></p>
+    </footer>
+  </body>
+</html>
