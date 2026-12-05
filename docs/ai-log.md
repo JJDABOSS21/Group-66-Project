@@ -60,4 +60,4 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 - **What came back**: 
 Token generators, auth.js , http guards auth.test.js, changed files such as server.js, index.html , sign up pages.
 
-- **What was wrong**: docs.html contains a script that could rea a token, login attempts are unlimited, test were significantly slower.
+- **What was wrong**: docs.html contains a script that could read a token, login attempts are unlimited, test were significantly slower.
