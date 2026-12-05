@@ -41,6 +41,14 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 ### Prompt 2: fix it
 - **What I asked:** Reserve seats with one atomic UPDATE and use the changed-row count; add `test/oversell.test.js`; show the demo before and after.
 - **What came back:** `reserveSeats` and `releaseSeats` in both repositories, `bookingService.book` using `reserveSeats` instead of read-check-write, `cancel` using `releaseSeats`, and the oversell test. Demo before: 50 succeeded, 59 bookings for 10 seats. After: 1 succeeded, 49 `SOLD_OUT`, 10 bookings for 10 seats.
-- **Why a lock variable or a second check does not work:** A second check reads the same stale number, because every request can read before any of them writes; checking twice only makes the gap smaller, not gone. A lock variable lives in one Node process, so a second server process (or a script writing to the same database) never sees it, and a forgotten unlock after an error blocks every later booking.
+
 - **What was wrong (or "nothing"):** If saving the booking failed after the seat was taken, the seat stayed taken forever; added a `releaseSeats` in a `catch`. I checked that the test fails without the fix by putting the Build 4 lines back: all 4 oversell tests failed, then passed again with the fix. Known gap for Build 8: two cancel requests at the same moment could both pass the status check (refunds must release seats exactly once).
+
+## Build 6
+
+### Prompt 1: the website on mock data (docs/build-6.md)
+- **What I asked:** The Build 6 prompt: `index.html` and `event.html`, `js/ui.js` with `el()`, `js/mockData.js`, `js/api.js` (listEvents, getEvent, createBooking, pay) and the page scripts and CSS, with the rules on cents, quantity, sold-out tiers, the countdown, declined cards and labels.
+- **What came back:** The files above, plus `test/frontend.test.js` for money formatting, the quantity rules and the mock API.
+- **What was wrong (or "nothing"):Nothing was wrong, booking performed as it should, the Timer for the booking was 9 Minutes long due to the AI not having specified time limits.
+- **Rules I was unsure about:** how long seats are held (the API has no expiry until Build 8, so the page uses 10 minutes from `createdAt`); whether a price of 0 shows as "Free" or "₦0" (chose "Free"); the maximum price box is typed in naira and sent as cents; the mock card field accepts 4242 4242 4242 4242 as the paying card and declines any other number.
 
