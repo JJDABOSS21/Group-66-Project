@@ -49,6 +49,6 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 ### Prompt 1: the website on mock data (docs/build-6.md)
 - **What I asked:** The Build 6 prompt: `index.html` and `event.html`, `js/ui.js` with `el()`, `js/mockData.js`, `js/api.js` (listEvents, getEvent, createBooking, pay) and the page scripts and CSS, with the rules on cents, quantity, sold-out tiers, the countdown, declined cards and labels.
 - **What came back:** The files above, plus `test/frontend.test.js` for money formatting, the quantity rules and the mock API.
-- **What was wrong (or "nothing")**:Nothing was wrong, booking performed as it should, the Timer for the booking was 9 Minutes long due to the AI not having specified time limits.
+- **What was wrong (or "nothing")**:Nothing was wrong, booking performed as it should, the Timer for the booking was 10 Minutes long due to the AI not having specified time limits.
 - **Rules I was unsure about:** how long seats are held (the API has no expiry until Build 8, so the page uses 10 minutes from `createdAt`); whether a price of 0 shows as "Free" or "₦0" (chose "Free"); the maximum price box is typed in naira and sent as cents; the mock card field accepts 4242 4242 4242 4242 as the paying card and declines any other number.
 
