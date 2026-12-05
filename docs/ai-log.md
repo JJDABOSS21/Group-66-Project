@@ -36,7 +36,6 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 - **What I asked:** `src/db/schema.sql` and `src/db/connection.js` on `node:sqlite`, a SQLite repository with the same methods as `memory.js`, `scripts/seed.js`, and `scripts/oversell-demo.js` firing 50 bookings at the last seat with `Promise.all`.
 - **What came back:** The schema (users, events, ticket_tiers, bookings with PRIMARY KEY, FOREIGN KEY, UNIQUE and CHECK, including `CHECK (sold >= 0 AND sold <= capacity)`), `src/repositories/sqlite.js` with prepared `?` statements, the seed and oversell scripts, and `seed`/`oversell` in `package.json`.
 - **What was wrong (or "nothing"):** The CHECK on `sold` did **not** catch the bug: every racing request saved `sold = 9 + 1 = 10`, so the column looked right while 50 bookings existed for 1 seat (a lost update). The demo had to count rows in `bookings`, not just read `sold`. SQLite also ignores FOREIGN KEY unless `PRAGMA foreign_keys = ON` is set on every connection. There is no signup yet, so bookings would fail their FOREIGN KEY on `users`; the repository inserts a bare user row the first time an id is seen (`INSERT OR IGNORE`).
-- **Rules I was unsure about:** whether `users` should exist before Build 7 (kept it, with name, email and role empty for now).
 
 ### Prompt 2: fix it
 - **What I asked:** Reserve seats with one atomic UPDATE and use the changed-row count; add `test/oversell.test.js`; show the demo before and after.
@@ -52,3 +51,13 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 - **What was wrong (or "nothing")**:Nothing was wrong, booking performed as it should, the Timer for the booking was 10 Minutes long due to the AI not having specified time limits.
 - **Rules I was unsure about:** how long seats are held (the API has no expiry until Build 8, so the page uses 10 minutes from `createdAt`); whether a price of 0 shows as "Free" or "₦0" (chose "Free"); the maximum price box is typed in naira and sent as cents; the mock card field accepts 4242 4242 4242 4242 as the paying card and declines any other number.
 
+## Build 7
+
+## Prompt 1 : Build 7 prompt 
+
+- **What I asked**: Password hashing, random salt password and a constant time of 2 hours, signing and verifying HS256 tokens,email login/signup, attendee, organizer and staff roles.
+
+- **What came back**: 
+Token generators, auth.js , http guards auth.test.js, changed files such as server.js, index.html , sign up pages.
+
+- **What was wrong**: docs.html contains a script that could rea a token, login attempts are unlimited, test were significantly slower.
