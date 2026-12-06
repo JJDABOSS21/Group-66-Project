@@ -25,13 +25,15 @@ export function openDatabase(path = MEMORY) {
     db.exec('PRAGMA busy_timeout = 5000;');
   }
   db.exec(SCHEMA);
-<<<<<<< HEAD
-=======
   // CREATE TABLE IF NOT EXISTS leaves an older users table as it was.
   const columns = db.prepare('PRAGMA table_info(users)').all();
   if (!columns.some((column) => column.name === 'password_hash')) {
     db.exec('ALTER TABLE users ADD COLUMN password_hash TEXT');
   }
->>>>>>> build-7
+  const bookingColumns = db.prepare('PRAGMA table_info(bookings)').all();
+  if (!bookingColumns.some((column) => column.name === 'refund_cents')) {
+    db.exec('ALTER TABLE bookings ADD COLUMN refund_cents INTEGER');
+  }
+
   return db;
 }
