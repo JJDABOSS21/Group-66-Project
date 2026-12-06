@@ -1,7 +1,7 @@
 // One event: its tiers, a quantity picker, and checkout (countdown + mock card).
 // Data comes only from api.js. The page is event.html?id=<event id>.
 
-import { createBooking, getEvent, pay, tokenizeCard } from '../api.js';
+import { createBooking, getEvent, joinWaitlist, pay, tokenizeCard } from '../api.js';
 import { getUser, loginUrl, renderNav } from '../session.js';
 import { clampQuantity, clear, el, errorBox, formatCountdown, formatDate, formatPrice, maxQuantity } from '../ui.js';
 
@@ -54,7 +54,7 @@ function tierCard(tier, { locked }) {
     disabled: soldOut || locked,
     'aria-describedby': hintId,
   });
-  const button = el('button', { type: 'submit', class: 'button', disabled: soldOut || locked }, soldOut ? 'Sold out' : 'Book tickets');
+  const button = el('button', { type: 'submit', class: 'button', disabled: locked }, soldOut ? 'Join waitlist' : 'Book tickets');
 
   function refresh(note) {
     if (soldOut) {
@@ -95,7 +95,22 @@ function tierCard(tier, { locked }) {
 
   form.addEventListener('submit', async (submitEvent) => {
     submitEvent.preventDefault();
-    if (soldOut || locked) return;
+    if (locked) return;
+    if (soldOut) {
+      clear(error);
+      button.disabled = true;
+      button.textContent = 'Joining…';
+      try {
+        await joinWaitlist({ tierId: tier.id, quantity: 1 });
+        clear(error).append(el('p', { class: 'hint' }, 'You joined the waitlist.'));
+      } catch (caught) {
+        error.append(actionError(caught));
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Join waitlist';
+      }
+      return;
+    }
     const quantity = clampQuantity(input.value, max);
     input.value = String(quantity);
     clear(error);

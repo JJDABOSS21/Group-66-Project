@@ -52,3 +52,11 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 - **What was wrong (or "nothing")**:Nothing was wrong, booking performed as it should, the Timer for the booking was 10 Minutes long due to the AI not having specified time limits.
 - **Rules I was unsure about:** how long seats are held (the API has no expiry until Build 8, so the page uses 10 minutes from `createdAt`); whether a price of 0 shows as "Free" or "₦0" (chose "Free"); the maximum price box is typed in naira and sent as cents; the mock card field accepts 4242 4242 4242 4242 as the paying card and declines any other number.
 
+## Build 8
+
+### Prompt: refunds, timed waitlists and expiry
+- **What I asked:** Implement a controllable clock, refund policy boundaries, compare-and-set cancellation/refunds, seat release and waitlist offers, unpaid hold maintenance, API/UI surfaces, and tests.
+- **What came back:** Build 8 modules and services, waitlist and refund persistence support, cancellation preview, timed waitlist routes, maintenance interval wiring, UI controls, and focused tests.
+- **What was wrong (or "nothing"):** The first pass had a past-dated paid-cancellation fixture, an unpublished test event, and waitlist entries with equal timestamps that could lose FIFO order in memory. I corrected the fixtures and made memory/SQLite waitlist ordering depend on insertion/row order. The full suite passes.
+-
+

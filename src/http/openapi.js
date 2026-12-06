@@ -312,8 +312,8 @@ export const openApiDocument = {
     '/api/bookings/{reference}/cancel': {
       post: {
         tags: ['Bookings'],
-        summary: 'Cancel an unpaid booking',
-        description: 'Cancels a `pending` booking and gives its seats back. Paid bookings need a refund, which arrives in Build 8.',
+        summary: 'Cancel a booking',
+        description: 'Cancels a pending booking or refunds a paid booking and gives its seats back exactly once.',
         operationId: 'cancel',
         security: asUser,
         parameters: [referenceParam],
@@ -324,6 +324,62 @@ export const openApiDocument = {
           404: errors.notFound,
           409: errorResponse('The booking is paid or already cancelled.', ['INVALID_STATE', 'INVALID_TRANSITION']),
         },
+      },
+    },
+    '/api/bookings/{reference}/refund-preview': {
+      get: {
+        tags: ['Bookings'],
+        summary: 'Preview a cancellation refund',
+        security: asUser,
+        parameters: [referenceParam],
+        responses: { 200: { description: 'The refund amount in cents.' } },
+      },
+    },
+    '/api/waitlist': {
+      post: {
+        tags: ['Bookings'],
+        summary: 'Join a sold-out tier waitlist',
+        security: asUser,
+        requestBody: { required: true, ...json({ type: 'object', required: ['tierId'], properties: { tierId: { type: 'string' }, quantity: { type: 'integer', minimum: 1, maximum: 10 } } }) },
+        responses: {
+          201: { description: 'The waitlist entry.' },
+          409: errorResponse('The tier has seats or the attendee is already waiting.', ['NOT_SOLD_OUT', 'ALREADY_ON_WAITLIST']),
+        },
+      },
+    },
+    '/api/waitlist/offers': {
+      get: {
+        tags: ['Bookings'],
+        summary: 'List this attendee\'s waitlist offers',
+        security: asUser,
+        responses: { 200: { description: 'The offers.' } },
+      },
+    },
+    '/api/waitlist/offers/{offerId}': {
+      get: {
+        tags: ['Bookings'],
+        summary: 'View a waitlist offer',
+        security: asUser,
+        parameters: [{ name: 'offerId', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'The offer.' }, 404: errors.notFound, 410: errorResponse('The offer expired.', ['OFFER_EXPIRED']) },
+      },
+    },
+    '/api/waitlist/offers/{offerId}/accept': {
+      post: {
+        tags: ['Bookings'],
+        summary: 'Accept a waitlist offer',
+        security: asUser,
+        parameters: [{ name: 'offerId', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'The accepted offer.' }, 404: errors.notFound, 410: errorResponse('The offer expired.', ['OFFER_EXPIRED']) },
+      },
+    },
+    '/api/waitlist/{offerId}/accept': {
+      post: {
+        tags: ['Bookings'],
+        summary: 'Accept a waitlist offer',
+        security: asUser,
+        parameters: [{ name: 'offerId', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'The accepted offer.' } },
       },
     },
   },
@@ -441,6 +497,7 @@ export const openApiDocument = {
           createdAt: { type: 'string', format: 'date-time' },
           paidAt: { type: 'string', format: 'date-time' },
           cancelledAt: { type: 'string', format: 'date-time' },
+          refundCents: { type: 'integer', description: 'The refunded amount in cents for a refunded booking.' },
           eventTitle: { type: 'string', description: 'Only in the list of my bookings.' },
           eventStartsAt: { type: 'string', format: 'date-time', description: 'Only in the list of my bookings.' },
           tierName: { type: 'string', description: 'Only in the list of my bookings.' },

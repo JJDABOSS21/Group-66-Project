@@ -21,7 +21,7 @@ function searchCriteria(query) {
   };
 }
 
-export function registerApiRoutes(router, { eventService, bookingService, authService, guards }) {
+export function registerApiRoutes(router, { eventService, bookingService, waitlistService, authService, guards }) {
   // The id of a caller with the right role, taken from their token.
   const organizer = async (request) => (await guards.requireRole(request, 'organizer')).id;
   const attendee = async (request) => (await guards.requireRole(request, 'attendee')).id;
@@ -88,6 +88,33 @@ export function registerApiRoutes(router, { eventService, bookingService, authSe
     status: 200,
     body: await bookingService.cancel(await attendee(request), params.reference),
   }));
+
+  router.get('/api/bookings/:reference/refund-preview', async ({ request, params }) => ({
+    status: 200,
+    body: await bookingService.previewRefund(await attendee(request), params.reference),
+  }));
+
+  router.post('/api/waitlist', async ({ request, body }) => ({
+    status: 201,
+    body: await waitlistService.join(await attendee(request), body),
+  }));
+
+  router.get('/api/waitlist/offers', async ({ request }) => ({
+    status: 200,
+    body: { offers: await waitlistService.listOffers(await attendee(request)) },
+  }));
+
+  router.get('/api/waitlist/offers/:offerId', async ({ request, params }) => ({
+    status: 200,
+    body: await waitlistService.getOffer(await attendee(request), params.offerId),
+  }));
+
+  const acceptOffer = async ({ request, params }) => ({
+    status: 200,
+    body: await waitlistService.accept(await attendee(request), params.offerId),
+  });
+  router.post('/api/waitlist/offers/:offerId/accept', acceptOffer);
+  router.post('/api/waitlist/:offerId/accept', acceptOffer);
 
   return router;
 }
