@@ -23,8 +23,15 @@ export function createBookingService({ repository, paymentGateway, now = () => n
   const seats = seatService ?? createSeatService({ repository });
   async function getOwnBooking(actorId, reference) {
     const booking = await repository.findBookingByReference(String(reference).toUpperCase());
+<<<<<<< HEAD
+    if (!booking) throw new DomainError('NOT_FOUND', 'Booking not found');
+    if (booking.userId !== actorId) {
+      throw new DomainError('FORBIDDEN', 'Only the person who made this booking can do that');
+    }
+=======
     // Someone else's booking looks exactly like one that does not exist.
     if (!booking || booking.userId !== actorId) throw new DomainError('NOT_FOUND', 'Booking not found');
+>>>>>>> build-7
     return booking;
   }
 
@@ -80,6 +87,8 @@ export function createBookingService({ repository, paymentGateway, now = () => n
       }
     },
 
+<<<<<<< HEAD
+=======
     // Newest first, with the names a person needs to recognise each ticket.
     async listOwnBookings(actorId) {
       const bookings = await repository.listBookingsForUser(requireActor(actorId));
@@ -97,6 +106,7 @@ export function createBookingService({ repository, paymentGateway, now = () => n
       );
     },
 
+>>>>>>> build-7
     async getBooking(actorId, reference) {
       return toPublicBooking(await getOwnBooking(requireActor(actorId), reference));
     },

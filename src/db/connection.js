@@ -34,5 +34,6 @@ export function openDatabase(path = MEMORY) {
   if (!bookingColumns.some((column) => column.name === 'refund_cents')) {
     db.exec('ALTER TABLE bookings ADD COLUMN refund_cents INTEGER');
   }
+
   return db;
 }

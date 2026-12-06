@@ -1,6 +1,10 @@
 {
   "v": 2,
+<<<<<<< HEAD
+  "name": "Event Ticketing API (Build 4)",
+=======
   "name": "Event Ticketing API",
+>>>>>>> build-7
   "auth": {
     "authType": "none",
     "authActive": true
@@ -10,6 +14,8 @@
   "folders": [
     {
       "v": 2,
+<<<<<<< HEAD
+=======
       "name": "0. Accounts",
       "folders": [],
       "requests": [
@@ -166,6 +172,7 @@
     },
     {
       "v": 2,
+>>>>>>> build-7
       "name": "1. Events (organizer)",
       "folders": [],
       "requests": [
@@ -182,8 +189,13 @@
               "active": true
             },
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<organizerId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<organizerToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
@@ -211,8 +223,13 @@
               "active": true
             },
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<organizerId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<organizerToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
@@ -235,8 +252,13 @@
           "params": [],
           "headers": [
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<organizerId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<organizerToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
@@ -311,8 +333,13 @@
           "params": [],
           "headers": [
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<organizerId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<organizerToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
@@ -335,8 +362,13 @@
           "params": [],
           "headers": [
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<organizerId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<organizerToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
@@ -376,8 +408,13 @@
               "active": true
             },
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<attendeeId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<attendeeToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
@@ -400,8 +437,13 @@
           "params": [],
           "headers": [
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<attendeeId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<attendeeToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
@@ -429,8 +471,13 @@
               "active": true
             },
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<attendeeId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<attendeeToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
@@ -458,8 +505,13 @@
               "active": true
             },
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<attendeeId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<attendeeToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
@@ -487,8 +539,13 @@
               "active": true
             },
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<attendeeId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<attendeeToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
@@ -516,8 +573,13 @@
               "active": true
             },
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<attendeeId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<attendeeToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
@@ -540,8 +602,13 @@
           "params": [],
           "headers": [
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<attendeeId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<attendeeToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
@@ -564,8 +631,13 @@
           "params": [],
           "headers": [
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<attendeeId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<attendeeToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
@@ -605,8 +677,13 @@
               "active": true
             },
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<organizerId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<organizerToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
@@ -623,7 +700,11 @@
         },
         {
           "v": "1",
+<<<<<<< HEAD
+          "name": "Create an event without x-user-id",
+=======
           "name": "Create an event without a token",
+>>>>>>> build-7
           "method": "POST",
           "endpoint": "<<baseUrl>>/api/events",
           "params": [],
@@ -658,8 +739,13 @@
               "active": true
             },
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<organizerId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<organizerToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
@@ -687,8 +773,13 @@
               "active": true
             },
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<organizerId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<organizerToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
@@ -716,8 +807,13 @@
               "active": true
             },
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<attendeeId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<attendeeToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
@@ -745,8 +841,13 @@
               "active": true
             },
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<organizerId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<organizerToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
@@ -774,8 +875,13 @@
               "active": true
             },
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<attendeeId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<attendeeToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
@@ -803,8 +909,13 @@
               "active": true
             },
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<attendeeId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<attendeeToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
@@ -832,13 +943,22 @@
               "active": true
             },
             {
+<<<<<<< HEAD
+              "key": "x-user-id",
+              "value": "<<otherAttendeeId>>",
+=======
               "key": "authorization",
               "value": "Bearer <<otherAttendeeToken>>",
+>>>>>>> build-7
               "active": true
             }
           ],
           "preRequestScript": "",
+<<<<<<< HEAD
+          "testScript": "pw.test(\"Status is 403\", () => {\n  pw.expect(pw.response.status).toBe(403);\n});\npw.test(\"Error code is FORBIDDEN\", () => {\n  pw.expect(pw.response.body.error.code).toBe(\"FORBIDDEN\");\n});\n",
+=======
           "testScript": "pw.test(\"Status is 404\", () => {\n  pw.expect(pw.response.status).toBe(404);\n});\npw.test(\"Error code is NOT_FOUND\", () => {\n  pw.expect(pw.response.body.error.code).toBe(\"NOT_FOUND\");\n});\n",
+>>>>>>> build-7
           "auth": {
             "authType": "none",
             "authActive": true

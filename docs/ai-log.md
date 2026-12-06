@@ -66,3 +66,13 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 - **What was wrong (or "nothing"):** The first pass had a past-dated paid-cancellation fixture, an unpublished test event, and waitlist entries with equal timestamps that could lose FIFO order in memory. I corrected the fixtures and made memory/SQLite waitlist ordering depend on insertion/row order. The full suite passes.
 -
 
+## Build 7
+
+## Prompt 1 : Build 7 prompt 
+
+- **What I asked**: Password hashing, random salt password and a constant time of 2 hours, signing and verifying HS256 tokens,email login/signup, attendee, organizer and staff roles.
+
+- **What came back**: 
+Token generators, auth.js , http guards auth.test.js, changed files such as server.js, index.html , sign up pages.
+
+- **What was wrong**: docs.html contains a script that could read a token, login attempts are unlimited, test were significantly slower.

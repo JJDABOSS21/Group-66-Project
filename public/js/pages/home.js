@@ -2,7 +2,10 @@
 // Data comes only from api.js.
 
 import { listEvents } from '../api.js';
+<<<<<<< HEAD
+=======
 import { renderNav } from '../session.js';
+>>>>>>> build-7
 import { clear, el, formatDate, formatPrice } from '../ui.js';
 
 const form = document.getElementById('filters');
@@ -122,6 +125,9 @@ document.getElementById('clear-filters').addEventListener('click', () => {
   runSearch();
 });
 
+<<<<<<< HEAD
+=======
 renderNav();
+>>>>>>> build-7
 await loadCities();
 await runSearch();

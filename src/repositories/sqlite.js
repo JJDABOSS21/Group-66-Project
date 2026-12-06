@@ -34,9 +34,12 @@ const toTier = (row) =>
     sold: row.sold,
   };
 
+<<<<<<< HEAD
+=======
 const toUser = (row) =>
   row && { id: row.id, email: row.email, role: row.role, passwordHash: row.password_hash };
 
+>>>>>>> build-7
 const toBooking = (row) =>
   row &&
   withoutNulls({
@@ -79,6 +82,8 @@ export function createSqliteRepository({ path, db = openDatabase(path) } = {}) {
   const sql = {
     ensureUser: db.prepare('INSERT OR IGNORE INTO users (id) VALUES (?)'),
 
+<<<<<<< HEAD
+=======
     insertUser: db.prepare(
       `INSERT INTO users (id, email, role, password_hash) VALUES (?, ?, ?, ?)
        ON CONFLICT (email) DO NOTHING`,
@@ -87,6 +92,7 @@ export function createSqliteRepository({ path, db = openDatabase(path) } = {}) {
     findUserById: db.prepare('SELECT * FROM users WHERE id = ? AND password_hash IS NOT NULL'),
     listBookingsForUser: db.prepare('SELECT * FROM bookings WHERE user_id = ? ORDER BY rowid'),
 
+>>>>>>> build-7
     insertEvent: db.prepare(
       `INSERT INTO events (id, organizer_id, title, city, venue, starts_at, status)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
@@ -166,6 +172,8 @@ export function createSqliteRepository({ path, db = openDatabase(path) } = {}) {
   const findBooking = (reference) => toBooking(sql.findBookingByReference.get(reference));
 
   return {
+<<<<<<< HEAD
+=======
     // false if the email is already registered.
     async insertUser(user) {
       return sql.insertUser.run(user.id, user.email, user.role, user.passwordHash).changes === 1;
@@ -177,6 +185,7 @@ export function createSqliteRepository({ path, db = openDatabase(path) } = {}) {
       return toUser(sql.findUserById.get(id));
     },
 
+>>>>>>> build-7
     async insertEvent(event) {
       sql.ensureUser.run(event.organizerId);
       sql.insertEvent.run(
@@ -246,9 +255,12 @@ export function createSqliteRepository({ path, db = openDatabase(path) } = {}) {
     async findBookingByReference(reference) {
       return findBooking(reference);
     },
+<<<<<<< HEAD
+=======
     async listBookingsForUser(userId) {
       return sql.listBookingsForUser.all(userId).map(toBooking);
     },
+>>>>>>> build-7
     async updateBooking(booking) {
       sql.updateBooking.run(
         booking.status,

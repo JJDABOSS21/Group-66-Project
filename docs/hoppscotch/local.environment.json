@@ -9,6 +9,21 @@
       "secret": false
     },
     {
+<<<<<<< HEAD
+      "key": "organizerId",
+      "value": "org-1",
+      "secret": false
+    },
+    {
+      "key": "attendeeId",
+      "value": "ada",
+      "secret": false
+    },
+    {
+      "key": "otherAttendeeId",
+      "value": "bayo",
+      "secret": false
+=======
       "key": "demoPassword",
       "value": "",
       "secret": true
@@ -27,6 +42,7 @@
       "key": "otherAttendeeToken",
       "value": "",
       "secret": true
+>>>>>>> build-7
     },
     {
       "key": "eventId",

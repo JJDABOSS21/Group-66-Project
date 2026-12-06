@@ -1,6 +1,12 @@
 import { pathToFileURL } from 'node:url';
 import { createAppServer } from './http/app.js';
 import { Router } from './http/router.js';
+import { registerApiRoutes } from './http/routes.js';
+import { createMockPaymentGateway } from './lib/mockPaymentGateway.js';
+import { createSqliteRepository } from './repositories/sqlite.js';
+import { createBookingService } from './services/bookingService.js';
+import { createEventService } from './services/eventService.js';
+import { DATABASE_PATH, PORT } from './config.js';
 import { createGuards } from './http/guards.js';
 import { registerApiRoutes } from './http/routes.js';
 import { createMockPaymentGateway } from './lib/mockPaymentGateway.js';
@@ -15,12 +21,17 @@ import { createSeatService } from './services/seatService.js';
 import { createWaitlistService } from './services/waitlistService.js';
 import { createMaintenanceJob, BOOKING_HOLD_MS } from './jobs/maintenance.js';
 
+
 // The one place where the layers are wired together. Tests call this too, and
 // can pass in their own repository or payment gateway. With no repository, it
 // uses an empty SQLite database in memory.
 export function createTicketingServer({
   repository = createSqliteRepository(),
   paymentGateway = createMockPaymentGateway(),
+} = {}) {
+  const eventService = createEventService({ repository });
+  const bookingService = createBookingService({ repository, paymentGateway });
+  const router = registerApiRoutes(new Router(), { eventService, bookingService });
   tokenSecret = TOKEN_SECRET,
   now,
 } = {}) {
@@ -56,6 +67,10 @@ export function createTicketingServer({
   const app = createAppServer({ router });
   app.ticketing = { repository, paymentGateway, clock, seatService, waitlistService, maintenance };
   return app;
+  const bookingService = createBookingService({ repository, paymentGateway });
+  const router = registerApiRoutes(new Router(), { eventService, bookingService, authService, guards });
+  return createAppServer({ router });
+
 }
 
 // The real server keeps its data in a SQLite file, so it survives a restart.

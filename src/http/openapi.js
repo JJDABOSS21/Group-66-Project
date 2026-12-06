@@ -11,6 +11,8 @@ const errorResponse = (description, codes) => ({
   ...json(ref('Error')),
 });
 
+// Calls that need to know who you are. Scalar shows an "x-user-id" box for these.
+const asUser = [{ UserId: [] }];
 // Calls that need a login. Scalar shows a "Bearer token" box for these.
 const asUser = [{ BearerAuth: [] }];
 const anyone = [];
@@ -25,6 +27,8 @@ const referenceParam = {
 
 const errors = {
   validation: errorResponse('The input is missing or wrong.', ['VALIDATION', 'INVALID_JSON']),
+  unauthenticated: errorResponse('No `x-user-id` header.', ['UNAUTHENTICATED']),
+  forbidden: errorResponse('You are not the owner.', ['FORBIDDEN']),
   unauthenticated: errorResponse('The token is missing, invalid or expired.', ['UNAUTHENTICATED']),
   forbidden: errorResponse('Your role may not do this, or the event is not yours.', ['FORBIDDEN']),
   notFound: errorResponse('It does not exist (or is a draft you cannot see).', ['NOT_FOUND']),
@@ -34,6 +38,13 @@ export const openApiDocument = {
   openapi: '3.1.0',
   info: {
     title: 'Event Ticketing API',
+    version: '0.5.0',
+    description: [
+      'The Build 4 API: create events and ticket tiers, publish them, search, book, pay with a mock card and cancel.',
+      '',
+      'Since Build 5, data is stored in **SQLite** (`data/ticketing.db`) and survives a restart. When many people book the last seats at the same moment, exactly enough of them succeed and the rest get `SOLD_OUT`.',
+      '',
+      '**Who you are.** Until Build 7 adds login, send an `x-user-id` header on every call that changes data.',
     version: '0.7.0',
     description: [
       'Sign up, log in, create events and ticket tiers, publish them, search, book, pay with a mock card and cancel.',
@@ -49,6 +60,11 @@ export const openApiDocument = {
   },
   servers: [{ url: '/', description: 'This server' }],
   tags: [
+    { name: 'Events', description: 'Organizers create and publish events. Anyone can search published ones.' },
+    { name: 'Bookings', description: 'Attendees book, pay and cancel. Only the person who made a booking can see or change it.' },
+    { name: 'System' },
+  ],
+  paths: {
     { name: 'Auth', description: 'Accounts and login tokens.' },
     { name: 'Events', description: 'Organizers create and publish events. Anyone can search published ones.' },
     { name: 'Bookings', description: 'Attendees book, pay and cancel. To anyone else a booking does not exist (`NOT_FOUND`).' },
@@ -173,6 +189,8 @@ export const openApiDocument = {
         summary: 'View an event',
         description: 'A published event, or your own draft. Includes each tier with its seats left.',
         operationId: 'getEvent',
+        // Anyone can view a published event; send x-user-id to see your own draft.
+        security: [{}, { UserId: [] }],
         // Anyone can view a published event; send your token to see your own draft.
         security: [{}, { BearerAuth: [] }],
         parameters: [eventIdParam],
@@ -385,6 +403,14 @@ export const openApiDocument = {
   },
   components: {
     securitySchemes: {
+      UserId: {
+        type: 'apiKey',
+        in: 'header',
+        name: 'x-user-id',
+        description: 'Who is calling, for example `ada` or `org-1`. Stands in for login until Build 7.',
+      },
+    },
+    schemas: {
       BearerAuth: {
         type: 'http',
         scheme: 'bearer',
@@ -501,6 +527,7 @@ export const openApiDocument = {
           eventTitle: { type: 'string', description: 'Only in the list of my bookings.' },
           eventStartsAt: { type: 'string', format: 'date-time', description: 'Only in the list of my bookings.' },
           tierName: { type: 'string', description: 'Only in the list of my bookings.' },
+
         },
       },
     },

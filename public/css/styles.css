@@ -1,4 +1,8 @@
+<<<<<<< HEAD
+/* Event Ticketing: Build 6. Plain CSS, no framework. */
+=======
 /* Event Ticketing: Build 7. Plain CSS, no framework. */
+>>>>>>> build-7
 
 :root {
   --bg: #f6f7f9;
@@ -410,6 +414,8 @@ input:disabled {
 .confirmation {
   border-color: var(--success);
 }
+<<<<<<< HEAD
+=======
 
 /* ---------- account and dashboard ---------- */
 
@@ -453,3 +459,4 @@ input:disabled {
 .panel h2 {
   margin: 0;
 }
+>>>>>>> build-7

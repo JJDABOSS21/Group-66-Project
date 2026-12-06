@@ -2,8 +2,13 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Event Ticketing API",
+<<<<<<< HEAD
+    "version": "0.5.0",
+    "description": "The Build 4 API: create events and ticket tiers, publish them, search, book, pay with a mock card and cancel.\n\nSince Build 5, data is stored in **SQLite** (`data/ticketing.db`) and survives a restart. When many people book the last seats at the same moment, exactly enough of them succeed and the rest get `SOLD_OUT`.\n\n**Who you are.** Until Build 7 adds login, send an `x-user-id` header on every call that changes data.\n\n**Money** is always a whole number of the smallest unit (kobo or cents): `500000` is 5,000.00.\n\n**Errors** always have the same shape: `{ \"error\": { \"code\": \"SOLD_OUT\", \"message\": \"...\" } }`."
+=======
     "version": "0.7.0",
     "description": "Sign up, log in, create events and ticket tiers, publish them, search, book, pay with a mock card and cancel.\n\nSince Build 5, data is stored in **SQLite** (`data/ticketing.db`) and survives a restart. When many people book the last seats at the same moment, exactly enough of them succeed and the rest get `SOLD_OUT`.\n\n**Who you are.** Sign up or log in, then send `Authorization: Bearer <token>`. Events need an organizer account; bookings need an attendee account.\n\n**Money** is always a whole number of the smallest unit (kobo or cents): `500000` is 5,000.00.\n\n**Errors** always have the same shape: `{ \"error\": { \"code\": \"SOLD_OUT\", \"message\": \"...\" } }`."
+>>>>>>> build-7
   },
   "servers": [
     {
@@ -13,22 +18,31 @@
   ],
   "tags": [
     {
+<<<<<<< HEAD
+=======
       "name": "Auth",
       "description": "Accounts and login tokens."
     },
     {
+>>>>>>> build-7
       "name": "Events",
       "description": "Organizers create and publish events. Anyone can search published ones."
     },
     {
       "name": "Bookings",
+<<<<<<< HEAD
+      "description": "Attendees book, pay and cancel. Only the person who made a booking can see or change it."
+=======
       "description": "Attendees book, pay and cancel. To anyone else a booking does not exist (`NOT_FOUND`)."
+>>>>>>> build-7
     },
     {
       "name": "System"
     }
   ],
   "paths": {
+<<<<<<< HEAD
+=======
     "/api/auth/signup": {
       "post": {
         "tags": [
@@ -229,6 +243,7 @@
         }
       }
     },
+>>>>>>> build-7
     "/health": {
       "get": {
         "tags": [
@@ -266,7 +281,11 @@
         "operationId": "createEvent",
         "security": [
           {
+<<<<<<< HEAD
+            "UserId": []
+=======
             "BearerAuth": []
+>>>>>>> build-7
           }
         ],
         "requestBody": {
@@ -301,6 +320,9 @@
             }
           },
           "401": {
+<<<<<<< HEAD
+            "description": "No `x-user-id` header. Possible codes: `UNAUTHENTICATED`.",
+=======
             "description": "The token is missing, invalid or expired. Possible codes: `UNAUTHENTICATED`.",
             "content": {
               "application/json": {
@@ -312,6 +334,7 @@
           },
           "403": {
             "description": "Your role may not do this, or the event is not yours. Possible codes: `FORBIDDEN`.",
+>>>>>>> build-7
             "content": {
               "application/json": {
                 "schema": {
@@ -440,7 +463,11 @@
         "security": [
           {},
           {
+<<<<<<< HEAD
+            "UserId": []
+=======
             "BearerAuth": []
+>>>>>>> build-7
           }
         ],
         "parameters": [
@@ -488,7 +515,11 @@
         "operationId": "addTier",
         "security": [
           {
+<<<<<<< HEAD
+            "UserId": []
+=======
             "BearerAuth": []
+>>>>>>> build-7
           }
         ],
         "parameters": [
@@ -534,7 +565,11 @@
             }
           },
           "401": {
+<<<<<<< HEAD
+            "description": "No `x-user-id` header. Possible codes: `UNAUTHENTICATED`.",
+=======
             "description": "The token is missing, invalid or expired. Possible codes: `UNAUTHENTICATED`.",
+>>>>>>> build-7
             "content": {
               "application/json": {
                 "schema": {
@@ -544,7 +579,11 @@
             }
           },
           "403": {
+<<<<<<< HEAD
+            "description": "You are not the owner. Possible codes: `FORBIDDEN`.",
+=======
             "description": "Your role may not do this, or the event is not yours. Possible codes: `FORBIDDEN`.",
+>>>>>>> build-7
             "content": {
               "application/json": {
                 "schema": {
@@ -576,7 +615,11 @@
         "operationId": "publishEvent",
         "security": [
           {
+<<<<<<< HEAD
+            "UserId": []
+=======
             "BearerAuth": []
+>>>>>>> build-7
           }
         ],
         "parameters": [
@@ -602,7 +645,11 @@
             }
           },
           "401": {
+<<<<<<< HEAD
+            "description": "No `x-user-id` header. Possible codes: `UNAUTHENTICATED`.",
+=======
             "description": "The token is missing, invalid or expired. Possible codes: `UNAUTHENTICATED`.",
+>>>>>>> build-7
             "content": {
               "application/json": {
                 "schema": {
@@ -612,7 +659,11 @@
             }
           },
           "403": {
+<<<<<<< HEAD
+            "description": "You are not the owner. Possible codes: `FORBIDDEN`.",
+=======
             "description": "Your role may not do this, or the event is not yours. Possible codes: `FORBIDDEN`.",
+>>>>>>> build-7
             "content": {
               "application/json": {
                 "schema": {
@@ -654,7 +705,11 @@
         "operationId": "unpublishEvent",
         "security": [
           {
+<<<<<<< HEAD
+            "UserId": []
+=======
             "BearerAuth": []
+>>>>>>> build-7
           }
         ],
         "parameters": [
@@ -680,7 +735,11 @@
             }
           },
           "401": {
+<<<<<<< HEAD
+            "description": "No `x-user-id` header. Possible codes: `UNAUTHENTICATED`.",
+=======
             "description": "The token is missing, invalid or expired. Possible codes: `UNAUTHENTICATED`.",
+>>>>>>> build-7
             "content": {
               "application/json": {
                 "schema": {
@@ -690,7 +749,11 @@
             }
           },
           "403": {
+<<<<<<< HEAD
+            "description": "You are not the owner. Possible codes: `FORBIDDEN`.",
+=======
             "description": "Your role may not do this, or the event is not yours. Possible codes: `FORBIDDEN`.",
+>>>>>>> build-7
             "content": {
               "application/json": {
                 "schema": {
@@ -713,6 +776,8 @@
       }
     },
     "/api/bookings": {
+<<<<<<< HEAD
+=======
       "get": {
         "tags": [
           "Bookings"
@@ -766,6 +831,7 @@
           }
         }
       },
+>>>>>>> build-7
       "post": {
         "tags": [
           "Bookings"
@@ -775,7 +841,11 @@
         "operationId": "book",
         "security": [
           {
+<<<<<<< HEAD
+            "UserId": []
+=======
             "BearerAuth": []
+>>>>>>> build-7
           }
         ],
         "requestBody": {
@@ -810,6 +880,9 @@
             }
           },
           "401": {
+<<<<<<< HEAD
+            "description": "No `x-user-id` header. Possible codes: `UNAUTHENTICATED`.",
+=======
             "description": "The token is missing, invalid or expired. Possible codes: `UNAUTHENTICATED`.",
             "content": {
               "application/json": {
@@ -821,6 +894,7 @@
           },
           "403": {
             "description": "Your role may not do this, or the event is not yours. Possible codes: `FORBIDDEN`.",
+>>>>>>> build-7
             "content": {
               "application/json": {
                 "schema": {
@@ -861,7 +935,11 @@
         "operationId": "getBooking",
         "security": [
           {
+<<<<<<< HEAD
+            "UserId": []
+=======
             "BearerAuth": []
+>>>>>>> build-7
           }
         ],
         "parameters": [
@@ -887,7 +965,11 @@
             }
           },
           "401": {
+<<<<<<< HEAD
+            "description": "No `x-user-id` header. Possible codes: `UNAUTHENTICATED`.",
+=======
             "description": "The token is missing, invalid or expired. Possible codes: `UNAUTHENTICATED`.",
+>>>>>>> build-7
             "content": {
               "application/json": {
                 "schema": {
@@ -897,7 +979,11 @@
             }
           },
           "403": {
+<<<<<<< HEAD
+            "description": "You are not the owner. Possible codes: `FORBIDDEN`.",
+=======
             "description": "Your role may not do this, or the event is not yours. Possible codes: `FORBIDDEN`.",
+>>>>>>> build-7
             "content": {
               "application/json": {
                 "schema": {
@@ -929,7 +1015,11 @@
         "operationId": "pay",
         "security": [
           {
+<<<<<<< HEAD
+            "UserId": []
+=======
             "BearerAuth": []
+>>>>>>> build-7
           }
         ],
         "parameters": [
@@ -987,7 +1077,11 @@
             }
           },
           "401": {
+<<<<<<< HEAD
+            "description": "No `x-user-id` header. Possible codes: `UNAUTHENTICATED`.",
+=======
             "description": "The token is missing, invalid or expired. Possible codes: `UNAUTHENTICATED`.",
+>>>>>>> build-7
             "content": {
               "application/json": {
                 "schema": {
@@ -1007,7 +1101,11 @@
             }
           },
           "403": {
+<<<<<<< HEAD
+            "description": "You are not the owner. Possible codes: `FORBIDDEN`.",
+=======
             "description": "Your role may not do this, or the event is not yours. Possible codes: `FORBIDDEN`.",
+>>>>>>> build-7
             "content": {
               "application/json": {
                 "schema": {
@@ -1049,7 +1147,11 @@
         "operationId": "cancel",
         "security": [
           {
+<<<<<<< HEAD
+            "UserId": []
+=======
             "BearerAuth": []
+>>>>>>> build-7
           }
         ],
         "parameters": [
@@ -1075,7 +1177,11 @@
             }
           },
           "401": {
+<<<<<<< HEAD
+            "description": "No `x-user-id` header. Possible codes: `UNAUTHENTICATED`.",
+=======
             "description": "The token is missing, invalid or expired. Possible codes: `UNAUTHENTICATED`.",
+>>>>>>> build-7
             "content": {
               "application/json": {
                 "schema": {
@@ -1085,7 +1191,11 @@
             }
           },
           "403": {
+<<<<<<< HEAD
+            "description": "You are not the owner. Possible codes: `FORBIDDEN`.",
+=======
             "description": "Your role may not do this, or the event is not yours. Possible codes: `FORBIDDEN`.",
+>>>>>>> build-7
             "content": {
               "application/json": {
                 "schema": {
@@ -1120,6 +1230,16 @@
   },
   "components": {
     "securitySchemes": {
+<<<<<<< HEAD
+      "UserId": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-user-id",
+        "description": "Who is calling, for example `ada` or `org-1`. Stands in for login until Build 7."
+      }
+    },
+    "schemas": {
+=======
       "BearerAuth": {
         "type": "http",
         "scheme": "bearer",
@@ -1198,6 +1318,7 @@
           }
         }
       },
+>>>>>>> build-7
       "Error": {
         "type": "object",
         "required": [
@@ -1422,6 +1543,8 @@
           "cancelledAt": {
             "type": "string",
             "format": "date-time"
+<<<<<<< HEAD
+=======
           },
           "eventTitle": {
             "type": "string",
@@ -1435,6 +1558,7 @@
           "tierName": {
             "type": "string",
             "description": "Only in the list of my bookings."
+>>>>>>> build-7
           }
         }
       }

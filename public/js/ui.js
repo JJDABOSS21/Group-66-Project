@@ -90,6 +90,8 @@ export function clampQuantity(value, max) {
   if (!Number.isFinite(wanted)) return Math.min(1, max);
   return Math.min(Math.max(wanted, 1), max);
 }
+<<<<<<< HEAD
+=======
 
 // "2500" or "2500.50" naira -> whole cents, without floating-point sums.
 // null if it is not an amount of money.
@@ -107,3 +109,4 @@ export function lagosToIso(local) {
 export function errorBox(message, extra = []) {
   return el('div', { class: 'message message-error', role: 'alert' }, [el('p', {}, message), ...extra]);
 }
+>>>>>>> build-7
