@@ -50,6 +50,13 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 - **What came back:** The files above, plus `test/frontend.test.js` for money formatting, the quantity rules and the mock API.
 - **What was wrong (or "nothing")**:Nothing was wrong, booking performed as it should, the Timer for the booking was 10 Minutes long due to the AI not having specified time limits.
 
+## Build 7
+
+### Prompt: password hashing, tokens and authorization
+-**What I asked:** Implement login pages, token generation, credentials and clear activities that an attendee,organizer and staff can perform.
+- **What came back:** Build 7 logic, storing of emails registered, generation of tokens per session, complete password hashing,replaced mock API.js with one that fetch and sends.
+- **What was wrong(or nothing):** No login checks , the application accepts pretty much anything that has @ as email, which is normal as nothing is specified how it should look.
+
 
 ## Build 8
 
