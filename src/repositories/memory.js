@@ -17,9 +17,6 @@ export function createMemoryRepository() {
   return {
 =======
   const users = new Map(); // userId -> user
-  const waitlistEntries = new Map(); // `${tierId}:${userId}` -> entry
-  const waitlistOffers = new Map(); // offerId -> offer
-  const pendingBookings = new Map(); // reference -> booking
 
   return {
     // false if the email is already registered. No await between check and save.
@@ -98,52 +95,6 @@ export function createMemoryRepository() {
     async updateBooking(booking) {
       bookings.set(booking.reference, copy(booking));
       return copy(booking);
-    },
-    async compareAndSwapBookingStatus(reference, expectedStatus, update) {
-      const current = bookings.get(reference);
-      if (!current || current.status !== expectedStatus) return undefined;
-      const next = { ...current, ...update };
-      bookings.set(reference, copy(next));
-      return copy(next);
-    },
-    async listPendingBookings() {
-      return [...bookings.values()].filter((booking) => booking.status === 'pending').map(copy);
-    },
-    async insertWaitlistEntry(entry) {
-      const key = `${entry.tierId}:${entry.userId}`;
-      if (waitlistEntries.has(key)) return undefined;
-      waitlistEntries.set(key, copy(entry));
-      return copy(entry);
-    },
-    async findWaitlistEntry(tierId, userId) {
-      return copy(waitlistEntries.get(`${tierId}:${userId}`));
-    },
-    async listWaitlistEntries(tierId) {
-      return [...waitlistEntries.values()]
-        .filter((entry) => entry.tierId === tierId)
-        .map(copy);
-    },
-    async removeWaitlistEntry(tierId, userId) {
-      return waitlistEntries.delete(`${tierId}:${userId}`);
-    },
-    async insertWaitlistOffer(offer) {
-      waitlistOffers.set(offer.id, copy(offer));
-      return copy(offer);
-    },
-    async findWaitlistOffer(id) {
-      return copy(waitlistOffers.get(id));
-    },
-    async updateWaitlistOffer(offer) {
-      waitlistOffers.set(offer.id, copy(offer));
-      return copy(offer);
-    },
-    async listWaitlistOffers(tierId, userId) {
-      return [...waitlistOffers.values()]
-        .filter((offer) => (!tierId || offer.tierId === tierId) && (!userId || offer.userId === userId))
-        .map(copy);
-    },
-    async listOfferedWaitlistOffers() {
-      return [...waitlistOffers.values()].filter((offer) => offer.status === 'offered').map(copy);
     },
 
     close() {},

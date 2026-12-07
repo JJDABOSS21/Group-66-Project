@@ -28,7 +28,7 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 - **What I asked:** The Build 4 prompt: an in-memory repository, event and booking services, a mock payment gateway, the API routes, `docs/api-examples.md` and API tests that start the real server.
 - **What came back:** `src/repositories/memory.js`, `src/services/eventService.js`, `src/services/bookingService.js`, `src/lib/mockPaymentGateway.js`, `src/http/routes.js`, wiring in `src/server.js`, an error-code-to-status map in `src/http/app.js`, `docs/api-examples.md` and `test/api.test.js`.
 - **What was wrong (or "nothing"):** In the Build 3 code, every DomainError came back as 400, so `SOLD_OUT` and `NOT_FOUND` would have had the wrong status; added one code-to-status map in `app.js`. The validation helpers lived privately inside `inventory.js`, so reusing them meant moving them to `src/domain/validation.js` rather than copying. Known gap left on purpose: two bookings at the same moment can both take the last seat (Build 5). *(My own review: add what you find when you read the code.)*
-
+- **Rules I was unsure about:** whether `venue` is required (kept optional, as in Build 2); whether a stranger paying someone else's booking should get 403 or 404 (chose 403 `FORBIDDEN`); added `unpublish`, `GET /api/events/:id` and `GET /api/bookings/:reference`, which the prompt did not list but S04 and the curl examples need.
 
 ## Build 5
 
@@ -49,22 +49,7 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 - **What I asked:** The Build 6 prompt: `index.html` and `event.html`, `js/ui.js` with `el()`, `js/mockData.js`, `js/api.js` (listEvents, getEvent, createBooking, pay) and the page scripts and CSS, with the rules on cents, quantity, sold-out tiers, the countdown, declined cards and labels.
 - **What came back:** The files above, plus `test/frontend.test.js` for money formatting, the quantity rules and the mock API.
 - **What was wrong (or "nothing")**:Nothing was wrong, booking performed as it should, the Timer for the booking was 10 Minutes long due to the AI not having specified time limits.
-
-## Build 7
-
-### Prompt: password hashing, tokens and authorization
--**What I asked:** Implement login pages, token generation, credentials and clear activities that an attendee,organizer and staff can perform.
-- **What came back:** Build 7 logic, storing of emails registered, generation of tokens per session, complete password hashing,replaced mock API.js with one that fetch and sends.
-- **What was wrong(or nothing):** No login checks , the application accepts pretty much anything that has @ as email, which is normal as nothing is specified how it should look.
-
-
-## Build 8
-
-### Prompt: refunds, timed waitlists and expiry
-- **What I asked:** Implement a controllable clock, refund policy boundaries, compare-and-set cancellation/refunds, seat release and waitlist offers, unpaid hold maintenance, API/UI surfaces, and tests.
-- **What came back:** Build 8 modules and services, waitlist and refund persistence support, cancellation preview, timed waitlist routes, maintenance interval wiring, UI controls, and focused tests.
-- **What was wrong (or "nothing"):** The first pass had a past-dated paid-cancellation fixture, an unpublished test event, and waitlist entries with equal timestamps that could lose FIFO order in memory. I corrected the fixtures and made memory/SQLite waitlist ordering depend on insertion/row order. The full suite passes.
--
+- **Rules I was unsure about:** how long seats are held (the API has no expiry until Build 8, so the page uses 10 minutes from `createdAt`); whether a price of 0 shows as "Free" or "₦0" (chose "Free"); the maximum price box is typed in naira and sent as cents; the mock card field accepts 4242 4242 4242 4242 as the paying card and declines any other number.
 
 ## Build 7
 

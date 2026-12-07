@@ -41,10 +41,6 @@ const STATUS_BY_CODE = {
   SOLD_OUT: 409,
   INVALID_STATE: 409,
   INVALID_TRANSITION: 409,
-  NOT_SOLD_OUT: 409,
-  ALREADY_ON_WAITLIST: 409,
-  OFFER_EXPIRED: 410,
-  BOOKING_EXPIRED: 410,
 };
 
 function sendJson(response, status, body) {

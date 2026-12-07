@@ -1,5 +1,6 @@
 // The ONLY file the pages use to get or change data. Pages never call fetch.
 //
+<<<<<<< HEAD
 // Every function returns a promise that resolves with the same shape as the
 // real API in docs/api-examples.md, and rejects with an ApiError that has the
 // same { code, message } as the real error body. For now the data comes from
@@ -24,6 +25,7 @@ export class ApiError extends Error {
     this.name = 'ApiError';
     this.code = code;
     this.status = STATUS_BY_CODE[code] ?? 400;
+=======
 // Every function resolves with the body the API in docs/api-examples.md sends,
 // and rejects with an ApiError carrying its { code, message } and status.
 
@@ -35,10 +37,12 @@ export class ApiError extends Error {
     this.name = 'ApiError';
     this.code = code;
     this.status = status;
+>>>>>>> build-7
   }
 }
 
 export const SORT_OPTIONS = ['date', 'price', 'availability'];
+<<<<<<< HEAD
 const MAX_TICKETS_PER_BOOKING = 10;
 const SUCCESS_TOKEN = 'tok_success';
 const DECLINED_TOKEN = 'tok_declined';
@@ -174,6 +178,7 @@ export async function pay(reference, { paymentToken }) {
   booking.paidAt = new Date().toISOString();
   return copy(booking);
 }
+=======
 
 async function request(method, path, body) {
   const headers = {};
@@ -229,18 +234,13 @@ export const createBooking = ({ tierId, quantity }) => request('POST', '/api/boo
 export const pay = (reference, { paymentToken }) =>
   request('POST', `/api/bookings/${part(reference)}/pay`, { paymentToken });
 export const cancelBooking = (reference) => request('POST', `/api/bookings/${part(reference)}/cancel`);
-export const previewRefund = (reference) => request('GET', `/api/bookings/${part(reference)}/refund-preview`);
-export const joinWaitlist = ({ tierId, quantity = 1 }) =>
-  request('POST', '/api/waitlist', { tierId, quantity });
-export const listWaitlistOffers = () => request('GET', '/api/waitlist/offers');
-export const acceptWaitlistOffer = (offerId) =>
-  request('POST', `/api/waitlist/offers/${part(offerId)}/accept`);
-    
+>>>>>>> build-7
 
 // Stands in for the payment provider's browser code, which turns card details
 // into a token so OUR code never handles the card number (see
 // src/lib/mockPaymentGateway.js). Test card numbers:
 //   4242 4242 4242 4242  -> tok_success (paid)
+<<<<<<< HEAD
 //   anything else        -> tok_declined (the real mock gateway also declines any other token)
 export function tokenizeCard(cardNumber) {
   return String(cardNumber).replace(/\D/g, '') === '4242424242424242' ? SUCCESS_TOKEN : DECLINED_TOKEN;
@@ -251,7 +251,9 @@ function newReference() {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const bytes = crypto.getRandomValues(new Uint8Array(8));
   return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join('');
+=======
 //   anything else        -> tok_declined
 export function tokenizeCard(cardNumber) {
   return String(cardNumber).replace(/\D/g, '') === '4242424242424242' ? 'tok_success' : 'tok_declined';
+>>>>>>> build-7
 }
