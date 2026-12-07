@@ -14,3 +14,4 @@ export const DATABASE_PATH = process.env.DATABASE_PATH || DEFAULT_DATABASE_PATH;
 // Signs the login tokens. There is deliberately no default: the server refuses
 // to start without it.
 export const TOKEN_SECRET = process.env.TOKEN_SECRET;
+export const TICKET_SECRET = process.env.TICKET_SECRET;

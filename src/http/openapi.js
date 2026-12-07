@@ -34,7 +34,7 @@ export const openApiDocument = {
   openapi: '3.1.0',
   info: {
     title: 'Event Ticketing API',
-    version: '0.7.0',
+    version: '0.9.0',
     description: [
       'Sign up, log in, create events and ticket tiers, publish them, search, book, pay with a mock card and cancel.',
       '',
@@ -55,6 +55,21 @@ export const openApiDocument = {
     { name: 'System' },
   ],
   paths: {
+    '/api/checkin': {
+      post: {
+        tags: ['Bookings'],
+        summary: 'Check in a paid ticket',
+        operationId: 'checkin',
+        security: asUser,
+        requestBody: { required: true, ...json({ type: 'object', required: ['eventId', 'code'], properties: { eventId: { type: 'string' }, code: { type: 'string' } } }) },
+        responses: {
+          200: { description: 'The ticket was admitted.', ...json({ type: 'object', properties: { status: { const: 'checked_in' }, reference: { type: 'string' }, checkedAt: { type: 'string', format: 'date-time' }, eventId: { type: 'string' } } }) },
+          400: errorResponse('The code or booking state is invalid.', ['INVALID']),
+          403: errors.forbidden,
+          409: errorResponse('The code was used already or belongs to another event.', ['DUPLICATE', 'WRONG_EVENT']),
+        },
+      },
+    },
     '/api/auth/signup': {
       post: {
         tags: ['Auth'],
@@ -93,6 +108,53 @@ export const openApiDocument = {
           200: { description: 'The logged-in user.', ...json({ type: 'object', properties: { user: ref('User') } }) },
           401: errors.unauthenticated,
         },
+      },
+    },
+    '/api/waitlist': {
+      post: {
+        tags: ['Bookings'],
+        summary: 'Join a sold-out tier waitlist',
+        operationId: 'joinWaitlist',
+        security: asUser,
+        requestBody: { required: true, ...json({ type: 'object', required: ['tierId'], properties: { tierId: { type: 'string' }, quantity: { type: 'integer', minimum: 1, maximum: 10, default: 1 } } }) },
+        responses: {
+          201: { description: 'The waitlist position.', ...json({ type: 'object', properties: { position: { type: 'integer' }, tierId: { type: 'string' } } }) },
+          401: errors.unauthenticated,
+          409: errorResponse('The tier is not sold out or the attendee is already waiting.', ['NOT_SOLD_OUT', 'ALREADY_ON_WAITLIST']),
+        },
+      },
+    },
+    '/api/waitlist/offers': {
+      get: {
+        tags: ['Bookings'],
+        summary: 'List my waitlist offers',
+        operationId: 'listWaitlistOffers',
+        security: asUser,
+        responses: { 200: { description: 'The attendee\'s waitlist offers.', ...json({ type: 'object', properties: { offers: { type: 'array', items: { type: 'object' } } } }) }, 401: errors.unauthenticated },
+      },
+    },
+    '/api/waitlist/offers/{offerId}/accept': {
+      post: {
+        tags: ['Bookings'],
+        summary: 'Accept a waitlist offer',
+        operationId: 'acceptWaitlistOffer',
+        security: asUser,
+        parameters: [{ name: 'offerId', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          200: { description: 'The held pending booking.', ...json(ref('Booking')) },
+          404: errors.notFound,
+          409: errorResponse('The offer expired or changed state.', ['OFFER_EXPIRED', 'INVALID_TRANSITION']),
+        },
+      },
+    },
+    '/api/waitlist/{offerId}/accept': {
+      post: {
+        tags: ['Bookings'],
+        summary: 'Accept a waitlist offer',
+        operationId: 'acceptWaitlistOfferShort',
+        security: asUser,
+        parameters: [{ name: 'offerId', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: { description: 'The held pending booking.', ...json(ref('Booking')) }, 404: errors.notFound, 409: errorResponse('The offer expired.', ['OFFER_EXPIRED']) },
       },
     },
     '/api/organizer/events': {
@@ -312,8 +374,8 @@ export const openApiDocument = {
     '/api/bookings/{reference}/cancel': {
       post: {
         tags: ['Bookings'],
-        summary: 'Cancel an unpaid booking',
-        description: 'Cancels a `pending` booking and gives its seats back. Paid bookings need a refund, which arrives in Build 8.',
+        summary: 'Cancel a booking',
+        description: 'Cancels a pending booking or refunds and cancels a paid booking according to the event-start policy.',
         operationId: 'cancel',
         security: asUser,
         parameters: [referenceParam],
@@ -325,6 +387,21 @@ export const openApiDocument = {
           409: errorResponse('The booking is paid or already cancelled.', ['INVALID_STATE', 'INVALID_TRANSITION']),
         },
       },
+    },
+    '/api/bookings/{reference}/cancellation-preview': {
+        get: {
+          tags: ['Bookings'],
+          summary: 'Preview a booking cancellation refund',
+          operationId: 'getCancellationPreview',
+          security: asUser,
+          parameters: [referenceParam],
+          responses: {
+            200: { description: 'The cancellation status and refund amount.', ...json({ type: 'object', properties: { status: { type: 'string' }, refundCents: { type: 'integer', minimum: 0 } } }) },
+            401: errors.unauthenticated,
+            404: errors.notFound,
+            409: errorResponse('The booking cannot be cancelled.', ['INVALID_TRANSITION']),
+          },
+        },
     },
   },
   components: {

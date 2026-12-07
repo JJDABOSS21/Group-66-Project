@@ -168,6 +168,20 @@ input:disabled {
   opacity: 0.6;
 }
 
+.ticket-code {
+  margin-top: 1rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.ticket-qr {
+  margin: 0.5rem 0;
+  width: fit-content;
+  background: white;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+}
+
 .hint {
   margin: 0;
   color: var(--muted);

@@ -34,6 +34,17 @@ describe('password hashing', () => {
     assert.equal(await verifyPassword(PASSWORD, 'not-a-hash'), false);
     assert.equal(await verifyPassword(PASSWORD, undefined), false);
   });
+
+  it('returns false instead of throwing for malformed stored hashes', async () => {
+    for (const malformed of [
+      'scrypt$abc$8$1$YWJj$YWJj',
+      'scrypt$0$8$1$YWJj$YWJj',
+      'scrypt$16384$8$1$!bad!$YWJj',
+      'scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA$!bad!',
+    ]) {
+      assert.equal(await verifyPassword(PASSWORD, malformed), false);
+    }
+  });
 });
 
 describe('tokens', () => {

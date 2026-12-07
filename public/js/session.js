@@ -39,7 +39,7 @@ export function clearSession() {
 
 // Only our own pages, so a crafted link cannot send someone to another site.
 export function safeNext(value) {
-  return /^(index|event|tickets|organizer)\.html(\?id=[\w-]+)?$/.test(value ?? '') ? value : null;
+  return /^(index|event|tickets|organizer|checkin)\.html(\?id=[\w-]+)?$/.test(value ?? '') ? value : null;
 }
 
 export function loginUrl(next) {
@@ -68,6 +68,7 @@ export function renderNav() {
     ...[
       user.role === 'attendee' && el('a', { href: 'tickets.html' }, 'My tickets'),
       user.role === 'organizer' && el('a', { href: 'organizer.html' }, 'My events'),
+      user.role === 'staff' && el('a', { href: 'checkin.html' }, 'Check in'),
       el('span', { class: 'nav-user' }, `${user.email} (${user.role})`),
       el('button', { type: 'button', class: 'button button-secondary', onclick: logOut }, 'Log out'),
     ].filter(Boolean),

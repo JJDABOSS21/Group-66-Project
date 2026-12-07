@@ -70,6 +70,14 @@ export const createBooking = ({ tierId, quantity }) => request('POST', '/api/boo
 export const pay = (reference, { paymentToken }) =>
   request('POST', `/api/bookings/${part(reference)}/pay`, { paymentToken });
 export const cancelBooking = (reference) => request('POST', `/api/bookings/${part(reference)}/cancel`);
+export const getCancellationPreview = (reference) =>
+  request('GET', `/api/bookings/${part(reference)}/cancellation-preview`);
+export const joinWaitlist = ({ tierId, quantity = 1 }) =>
+  request('POST', '/api/waitlist', { tierId, quantity });
+export const listWaitlistOffers = () => request('GET', '/api/waitlist/offers');
+export const acceptWaitlistOffer = (offerId) =>
+  request('POST', `/api/waitlist/offers/${part(offerId)}/accept`);
+export const checkin = (eventId, code) => request('POST', '/api/checkin', { eventId, code });
 
 // Stands in for the payment provider's browser code, which turns card details
 // into a token so OUR code never handles the card number (see

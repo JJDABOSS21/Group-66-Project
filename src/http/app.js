@@ -5,6 +5,8 @@ import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DomainError } from '../domain/errors.js';
 import { Router } from './router.js';
+import { createRateLimiter } from '../lib/rateLimit.js';
+import { securityHeaders } from './securityHeaders.js';
 
 const DEFAULT_PUBLIC_DIRECTORY = fileURLToPath(new URL('../../public/', import.meta.url));
 const CONTENT_TYPES = {
@@ -33,6 +35,15 @@ const STATUS_BY_CODE = {
   FORBIDDEN: 403,
   NOT_FOUND: 404,
   EMAIL_TAKEN: 409,
+  EVENT_STARTED: 400,
+  BOOKING_EXPIRED: 409,
+  NOT_SOLD_OUT: 409,
+  ALREADY_ON_WAITLIST: 409,
+  OFFER_EXPIRED: 409,
+  INVALID: 400,
+  DUPLICATE: 409,
+  WRONG_EVENT: 409,
+  RATE_LIMITED: 429,
   SOLD_OUT: 409,
   INVALID_STATE: 409,
   INVALID_TRANSITION: 409,
@@ -40,7 +51,11 @@ const STATUS_BY_CODE = {
 
 function sendJson(response, status, body) {
   // no-store: these answers can hold tokens and private bookings.
-  response.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+  response.writeHead(status, {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+    ...securityHeaders(),
+  });
   response.end(JSON.stringify(body));
 }
 
@@ -102,6 +117,7 @@ async function servePublicFile(response, pathname, publicDirectory, method) {
     response.writeHead(200, {
       'content-length': fileStats.size,
       'content-type': CONTENT_TYPES[extname(realFile).toLowerCase()] ?? 'application/octet-stream',
+      ...securityHeaders(),
     });
     if (method === 'HEAD') {
       response.end();
@@ -127,9 +143,20 @@ export function createAppServer({ router = new Router(), publicDirectory = DEFAU
     router.get('/health', () => ({ status: 200, body: { status: 'ok' } }));
   }
 
+  const loginLimit = createRateLimiter({ limit: 10, windowMs: 60 * 1000 });
+  const checkinLimit = createRateLimiter({ limit: 30, windowMs: 60 * 1000 });
+
   return createServer(async (request, response) => {
     try {
       const url = new URL(request.url, 'http://localhost');
+      const ip = request.socket?.remoteAddress ?? 'unknown';
+      const protectedAttempt =
+        (request.method === 'POST' && url.pathname === '/api/auth/login' && !loginLimit.allow(ip))
+        || (request.method === 'POST' && url.pathname === '/api/checkin' && !checkinLimit.allow(ip));
+      if (protectedAttempt) {
+        sendError(response, 429, 'RATE_LIMITED', 'Too many attempts. Try again shortly.');
+        return;
+      }
       const route = router.match(request.method ?? 'GET', url.pathname);
       const body = await readJsonBody(request);
 

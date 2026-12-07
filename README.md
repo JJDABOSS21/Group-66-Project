@@ -174,11 +174,30 @@ start without one of at least 32 characters. Never commit it.
 ```bash
 # macOS or Linux
 export TOKEN_SECRET=$(node -p "require('node:crypto').randomBytes(32).toString('hex')")
+export TICKET_SECRET=$(node -p "require('node:crypto').randomBytes(32).toString('hex')")
 # Windows PowerShell
 $env:TOKEN_SECRET = node -p "require('node:crypto').randomBytes(32).toString('hex')"
+$env:TICKET_SECRET = node -p "require('node:crypto').randomBytes(32).toString('hex')"
 
 npm start
 ```
+
+Use separate random values for `TOKEN_SECRET` and `TICKET_SECRET`. Never commit
+either secret. In a real environment set both, plus optional `PORT` and
+`DATABASE_PATH`, as shown in `.env.example`.
+
+## Build 9: final demo
+
+```bash
+npm run demo:build9
+npm test
+npm start
+```
+
+Open `http://localhost:3000/login.html`, create an organizer and an attendee,
+publish an event, pay for a booking, and open My tickets to see the signed ticket
+code. Create a staff account, open `http://localhost:3000/checkin.html`, enter
+the event id and ticket code, and scan it once. A second scan is rejected.
 
 A new secret logs everyone out, so keep the same one if you want logins to survive
 a restart. Open http://localhost:3000/login.html, sign up as an organizer, publish

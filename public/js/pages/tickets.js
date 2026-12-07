@@ -1,9 +1,18 @@
 // The attendee's own bookings: pay or cancel the unpaid ones.
 
-import { cancelBooking, listMyBookings, pay, tokenizeCard } from '../api.js';
+import {
+  acceptWaitlistOffer,
+  cancelBooking,
+  getCancellationPreview,
+  listMyBookings,
+  listWaitlistOffers,
+  pay,
+  tokenizeCard,
+} from '../api.js';
 import { renderNav } from '../session.js';
-import { clear, el, errorBox, formatDate, formatPrice } from '../ui.js';
+import { clear, el, errorBox, formatCountdown, formatDate, formatPrice } from '../ui.js';
 import { requirePageRole, showLoadError } from './guard.js';
+import { renderQr } from '../qr.js';
 
 const root = document.getElementById('tickets-root');
 
@@ -58,6 +67,35 @@ function payControls(booking) {
 }
 
 function bookingCard(booking) {
+  const status = el('div', { class: 'status-area' });
+  let qrNode = null;
+  if (booking.status === 'paid' && booking.ticketCode) {
+    const qrContainer = el('div', { class: 'ticket-qr', 'aria-label': 'QR ticket code' });
+    renderQr(qrContainer, booking.ticketCode, 3);
+    qrNode = el('div', { class: 'ticket-code' }, [
+      el('p', {}, 'Signed ticket QR'),
+      qrContainer,
+      el('code', {}, booking.ticketCode),
+    ]);
+  }
+  const cancelPaid = booking.status === 'paid'
+    ? el('button', { type: 'button', class: 'button button-secondary' }, 'Cancel and refund')
+    : null;
+  if (cancelPaid) {
+    const status = el('div', { class: 'status-area' });
+    cancelPaid.addEventListener('click', async () => {
+      try {
+        const preview = await getCancellationPreview(booking.reference);
+        if (!window.confirm(`You will receive ${formatPrice(preview.refundCents)} if you cancel. Continue?`)) return;
+        cancelPaid.disabled = true;
+        await cancelBooking(booking.reference);
+        await load();
+      } catch (caught) {
+        clear(status).append(errorBox(caught.message));
+        cancelPaid.disabled = false;
+      }
+    });
+  }
   return el('li', { class: 'card' }, [
     el('h2', { class: 'card-title' }, booking.eventTitle),
     el('p', { class: 'meta' }, formatDate(booking.eventStartsAt)),
@@ -65,6 +103,9 @@ function bookingCard(booking) {
     el('p', {}, ['Reference ', el('strong', { class: 'reference' }, booking.reference)]),
     el('p', {}, [el('span', { class: 'badge' }, booking.status)]),
     booking.status === 'pending' && payControls(booking),
+    cancelPaid,
+    status,
+    qrNode,
   ]);
 }
 
@@ -73,11 +114,34 @@ async function load() {
   try {
     await requirePageRole('attendee');
     const { bookings } = await listMyBookings();
+    const { offers } = await listWaitlistOffers();
     clear(root).append(
       bookings.length === 0
         ? el('p', { class: 'empty' }, ['You have no tickets yet. ', el('a', { href: 'index.html' }, 'Browse events')])
         : el('ul', { class: 'card-list' }, bookings.map(bookingCard)),
     );
+    const activeOffers = offers.filter((offer) => offer.status === 'offered');
+    if (activeOffers.length > 0) {
+      root.append(el('h2', {}, 'Waitlist offers'));
+      root.append(el('ul', { class: 'card-list' }, activeOffers.map((offer) => {
+        const seconds = Math.max(0, (Date.parse(offer.expiresAt) - Date.now()) / 1000);
+        const accept = el('button', { type: 'button', class: 'button' }, 'Accept offer');
+        accept.addEventListener('click', async () => {
+          try {
+            await acceptWaitlistOffer(offer.id);
+            await load();
+          } catch (caught) {
+            clear(offerStatus).append(errorBox(caught.message));
+          }
+        });
+        const offerStatus = el('div', { class: 'status-area' });
+        return el('li', { class: 'card' }, [
+          el('p', {}, `Offer for 1 seat · expires in ${formatCountdown(seconds)}`),
+          accept,
+          offerStatus,
+        ]);
+      })));
+    }
   } catch (caught) {
     showLoadError(root, caught, 'tickets.html', load);
   } finally {
