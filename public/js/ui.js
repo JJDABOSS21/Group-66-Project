@@ -107,3 +107,47 @@ export function lagosToIso(local) {
 export function errorBox(message, extra = []) {
   return el('div', { class: 'message message-error', role: 'alert' }, [el('p', {}, message), ...extra]);
 }
+
+// ---------- look-and-feel helpers (no data access) ----------
+
+// Events have no picture, so each one gets a poster tile whose colour comes from
+// its id. The same id always gives the same colour (tone-0 .. tone-7 in styles.css).
+export const POSTER_TONES = 8;
+
+export function posterTone(key) {
+  let hash = 0;
+  for (const character of String(key)) hash = (hash * 31 + character.codePointAt(0)) >>> 0;
+  return hash % POSTER_TONES;
+}
+
+export function posterTile(event) {
+  return el('div', { class: `poster tone-${posterTone(event.id)}`, 'aria-hidden': 'true' }, [
+    el('span', { class: 'poster-city' }, event.city),
+    el('span', { class: 'poster-title' }, event.title),
+  ]);
+}
+
+// "2026-12-10": the calendar day of a moment in Nigerian time, whatever the viewer's time zone.
+export function lagosDayKey(iso) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Africa/Lagos',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date(iso));
+  const part = (type) => parts.find((entry) => entry.type === type).value;
+  return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
+// The days that have at least one event, earliest first.
+export function eventDays(events) {
+  return [...new Set(events.map((event) => lagosDayKey(event.startsAt)))].sort();
+}
+
+// "2026-12-10" -> { weekday: 'Thu', day: '10', month: 'Dec' }
+export function dayChipParts(dayKey) {
+  const [year, month, day] = dayKey.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day, 12));
+  const format = (options) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...options }).format(date);
+  return { weekday: format({ weekday: 'short' }), day: String(day), month: format({ month: 'short' }) };
+}

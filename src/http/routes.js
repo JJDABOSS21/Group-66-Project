@@ -3,6 +3,7 @@
 
 import { registerAuthRoutes } from '../routes/auth.js';
 import { openApiDocument } from './openapi.js';
+import { DomainError } from '../domain/errors.js';
 
 // Query strings are always text. Turn the number and flag fields into real
 // types, and let the domain rules decide whether they are valid.
@@ -21,10 +22,14 @@ function searchCriteria(query) {
   };
 }
 
-export function registerApiRoutes(router, { eventService, bookingService, authService, guards }) {
+export function registerApiRoutes(router, { eventService, bookingService, waitlistService, checkinService, authService, guards }) {
   // The id of a caller with the right role, taken from their token.
   const organizer = async (request) => (await guards.requireRole(request, 'organizer')).id;
   const attendee = async (request) => (await guards.requireRole(request, 'attendee')).id;
+  const staffEventId = async (request, body) => {
+    await guards.requireRole(request, 'staff');
+    return body?.eventId;
+  };
 
   registerAuthRoutes(router, { authService, guards });
   router.get('/openapi.json', () => ({ status: 200, body: openApiDocument }));
@@ -87,6 +92,33 @@ export function registerApiRoutes(router, { eventService, bookingService, authSe
   router.post('/api/bookings/:reference/cancel', async ({ request, params }) => ({
     status: 200,
     body: await bookingService.cancel(await attendee(request), params.reference),
+  }));
+  router.get('/api/bookings/:reference/cancellation-preview', async ({ request, params }) => ({
+    status: 200,
+    body: await bookingService.getCancellationPreview(await attendee(request), params.reference),
+  }));
+
+  router.post('/api/waitlist', async ({ request, body }) => ({
+    status: 201,
+    body: await waitlistService.join(await attendee(request), body),
+  }));
+  router.get('/api/waitlist/offers', async ({ request }) => ({
+    status: 200,
+    body: { offers: await waitlistService.listOffers(await attendee(request)) },
+  }));
+  router.post('/api/waitlist/offers/:offerId/accept', async ({ request, params }) => ({
+    status: 200,
+    body: await waitlistService.accept(await attendee(request), params.offerId),
+  }));
+  router.post('/api/waitlist/:offerId/accept', async ({ request, params }) => ({
+    status: 200,
+    body: await waitlistService.accept(await attendee(request), params.offerId),
+  }));
+  router.post('/api/checkin', async ({ request, body }) => ({
+    status: 200,
+    body: await (checkinService
+      ? checkinService.checkin(await staffEventId(request, body), body)
+      : Promise.reject(new DomainError('UNAUTHENTICATED', 'Ticket signing is not configured'))),
   }));
 
   return router;

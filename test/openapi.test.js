@@ -37,6 +37,12 @@ describe('OpenAPI document', () => {
       'GET /api/bookings/{reference}',
       'POST /api/bookings/{reference}/pay',
       'POST /api/bookings/{reference}/cancel',
+      'GET /api/bookings/{reference}/cancellation-preview',
+      'POST /api/waitlist',
+      'GET /api/waitlist/offers',
+      'POST /api/waitlist/offers/{offerId}/accept',
+      'POST /api/waitlist/{offerId}/accept',
+      'POST /api/checkin',
     ];
     assert.deepEqual(operations.map(({ method, path }) => `${method} ${path}`).sort(), expected.sort());
   });

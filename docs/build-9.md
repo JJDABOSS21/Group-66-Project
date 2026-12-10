@@ -68,7 +68,7 @@ test/ before you write anything.
    vendored public/js/qr.js; treat it as a black box and only call it.
 
 3. src/services/checkinService.js, POST /api/checkin and public/checkin.html
-   (paste or scan a code), for staff only.
+   (select a published event, then paste or scan a code), for staff only.
    - A code that was edited or made up is INVALID.
    - A booking that is cancelled or refunded is rejected.
    - A code already used is rejected as a duplicate and shows when it was

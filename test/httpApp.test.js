@@ -66,4 +66,24 @@ describe('HTTP app', () => {
       error: { code: 'NOT_FOUND', message: 'File not found' },
     });
   });
+
+  it('adds security headers to public responses', async () => {
+    const response = await fetch(`${baseUrl}/`);
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    assert.match(response.headers.get('content-security-policy'), /default-src 'self'/);
+    assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
+  });
+
+  it('rate limits repeated login attempts', async () => {
+    let limited;
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      limited = await fetch(`${baseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{}',
+      });
+    }
+    assert.equal(limited.status, 429);
+    assert.equal((await limited.json()).error.code, 'RATE_LIMITED');
+  });
 });

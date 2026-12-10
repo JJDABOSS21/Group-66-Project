@@ -1,9 +1,20 @@
 // One event: its tiers, a quantity picker, and checkout (countdown + mock card).
 // Data comes only from api.js. The page is event.html?id=<event id>.
 
-import { createBooking, getEvent, pay, tokenizeCard } from '../api.js';
+import { createBooking, getEvent, joinWaitlist, pay, tokenizeCard } from '../api.js';
 import { getUser, loginUrl, renderNav } from '../session.js';
-import { clampQuantity, clear, el, errorBox, formatCountdown, formatDate, formatPrice, maxQuantity } from '../ui.js';
+import {
+  clampQuantity,
+  clear,
+  el,
+  errorBox,
+  formatCountdown,
+  formatDate,
+  formatPrice,
+  MAX_TICKETS_PER_BOOKING,
+  maxQuantity,
+  posterTile,
+} from '../ui.js';
 
 // How long seats are held for an unpaid booking. The API has no expiry yet
 // (it arrives in Build 8), so the page counts from the booking's createdAt.
@@ -93,6 +104,66 @@ function tierCard(tier, { locked }) {
     error,
   ]);
 
+  const waitlistControls = soldOut
+    ? (() => {
+      const waitlistInputId = `waitlist-quantity-${tier.id}`;
+      const waitlistHintId = `waitlist-hint-${tier.id}`;
+      const waitlistQuantity = el('input', {
+        id: waitlistInputId,
+        name: 'waitlistQuantity',
+        type: 'number',
+        min: 1,
+        max: MAX_TICKETS_PER_BOOKING,
+        step: 1,
+        value: 1,
+        required: true,
+        disabled: locked,
+        'aria-describedby': waitlistHintId,
+      });
+      const waitlistError = el('div');
+      const waitlistStatus = el('p', { class: 'hint', 'aria-live': 'polite' });
+      const joinButton = el('button', {
+        type: 'button',
+        class: 'button button-secondary',
+        disabled: locked,
+      }, 'Join waitlist');
+
+      joinButton.addEventListener('click', async () => {
+        const user = getUser();
+        if (!user) {
+          window.location.assign(loginUrl(`event.html?id=${encodeURIComponent(currentEvent.id)}`));
+          return;
+        }
+        const quantity = clampQuantity(waitlistQuantity.value, MAX_TICKETS_PER_BOOKING);
+        waitlistQuantity.value = String(quantity);
+        clear(waitlistError);
+        joinButton.disabled = true;
+        joinButton.textContent = 'Joining…';
+        try {
+          await joinWaitlist({ tierId: tier.id, quantity });
+          waitlistQuantity.disabled = true;
+          joinButton.textContent = 'Waitlist request pending';
+          waitlistStatus.textContent = `${quantity} ${quantity === 1 ? 'ticket' : 'tickets'} requested.`;
+        } catch (caught) {
+          joinButton.disabled = false;
+          joinButton.textContent = 'Join waitlist';
+          waitlistError.append(actionError(caught));
+        }
+      });
+
+      return el('div', { class: 'waitlist-controls' }, [
+        el('div', { class: 'field field-small' }, [
+          el('label', { for: waitlistInputId }, `Tickets wanted for ${tier.name}`),
+          waitlistQuantity,
+          el('p', { id: waitlistHintId, class: 'hint' }, `Choose 1 to ${MAX_TICKETS_PER_BOOKING} tickets.`),
+        ]),
+        joinButton,
+        waitlistStatus,
+        waitlistError,
+      ]);
+    })()
+    : null;
+
   form.addEventListener('submit', async (submitEvent) => {
     submitEvent.preventDefault();
     if (soldOut || locked) return;
@@ -127,6 +198,7 @@ function tierCard(tier, { locked }) {
       soldOut ? el('span', { class: 'badge badge-sold-out' }, 'Sold out') : el('span', { class: 'badge' }, `${tier.seatsLeft} left`),
     ]),
     form,
+    waitlistControls,
   ]);
 }
 
@@ -274,10 +346,15 @@ function renderEvent(event) {
   pageNotice = el('div');
   tierSection = el('section', { class: 'tiers', 'aria-label': 'Ticket tiers' });
   root.append(
-    el('h1', {}, event.title),
-    el('p', { class: 'meta' }, [
-      el('time', { datetime: event.startsAt }, formatDate(event.startsAt)),
-      ` · ${event.venue}, ${event.city}`,
+    el('div', { class: 'event-hero' }, [
+      posterTile(event),
+      el('div', { class: 'event-hero-info' }, [
+        el('h1', {}, event.title),
+        el('p', { class: 'meta' }, [
+          el('time', { datetime: event.startsAt }, formatDate(event.startsAt)),
+          ` · ${event.venue}, ${event.city}`,
+        ]),
+      ]),
     ]),
     pageNotice,
     tierSection,

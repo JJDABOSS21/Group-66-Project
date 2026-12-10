@@ -186,8 +186,9 @@ Make a second booking (step 6) and cancel it. Its seats go back to the tier.
 curl -s -X POST http://localhost:3000/api/bookings/$REF/cancel -H "authorization: Bearer $ADA_TOKEN"
 ```
 
-`200` with `"status":"cancelled"`. A paid booking gets `409 INVALID_STATE`:
-cancelling paid bookings means refunds, which arrive in Build 8.
+`200` with `"status":"cancelled"`. A Cancelling a paid booking applies the refund policy, returns the refund
+amount and releases the seats once. Cancelling it again is
+`409 INVALID_TRANSITION`.
 
 ## Health check
 

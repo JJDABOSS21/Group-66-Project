@@ -39,8 +39,8 @@
 ### S11: As an attendee, I want to join a waitlist for a sold-out tier, so that I can still get a seat if one frees up
 
 - **Given** a sold-out tier
-  **When** an attendee joins the waitlist
-  **Then** they are added at the end of the line.
+  **When** an attendee joins the waitlist for 1 to 10 tickets
+  **Then** their requested quantity is saved and they are added at the end of the line.
 - **Given** a tier that still has seats
   **When** an attendee tries to join the waitlist
   **Then** the request is rejected with `NOT_SOLD_OUT`.
@@ -51,8 +51,11 @@
 ### S12: As an attendee, I want to be offered a freed seat, in order, for a limited time, so that the process is fair
 
 - **Given** three people on the waitlist in order A, B, C
-  **When** a seat is freed
-  **Then** A (not B or C) is offered it, and the seat is held for A.
+  **When** seats are freed
+  **Then** A (not B or C) is offered up to their requested quantity, capped at 10 and the seats available, and those seats are held for A.
+- **Given** seats remain after fulfilling one or more waitlist requests
+  **When** the next attendee requested more tickets than remain
+  **Then** they are offered the remaining seats, up to their requested quantity.
 - **Given** A does not accept in time
   **When** the offer expires
   **Then** the seat passes to B.

@@ -8,8 +8,6 @@ import { requireSecret, signToken, verifyToken } from '../lib/token.js';
 
 export const ROLES = Object.freeze(['attendee', 'organizer', 'staff']);
 export const MIN_PASSWORD_LENGTH = 8;
-// A limit so that nobody can make the server hash megabytes.
-export const MAX_PASSWORD_LENGTH = 200;
 const MAX_EMAIL_LENGTH = 254;
 
 const toPublicUser = ({ id, email, role }) => ({ id, email, role });
@@ -40,8 +38,8 @@ export function createAuthService({ repository, tokenSecret, now = () => new Dat
       if (address.length > MAX_EMAIL_LENGTH || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
         throw new DomainError('VALIDATION', 'A valid email is required');
       }
-      if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH || password.length > MAX_PASSWORD_LENGTH) {
-        throw new DomainError('VALIDATION', `password must be ${MIN_PASSWORD_LENGTH} to ${MAX_PASSWORD_LENGTH} characters`);
+      if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH) {
+        throw new DomainError('VALIDATION', `password must be at least ${MIN_PASSWORD_LENGTH} characters`);
       }
       if (!ROLES.includes(role)) {
         throw new DomainError('VALIDATION', `role must be one of: ${ROLES.join(', ')}`);
@@ -58,7 +56,7 @@ export function createAuthService({ repository, tokenSecret, now = () => new Dat
 
     async login(input) {
       const { email, password } = requireObject(input);
-      if (typeof password !== 'string' || password.length > MAX_PASSWORD_LENGTH) throw wrongCredentials();
+      if (typeof password !== 'string') throw wrongCredentials();
       const user = await repository.findUserByEmail(cleanEmail(email));
       dummyHash ??= hashPassword('no account has this password');
       const matches = await verifyPassword(password, user?.passwordHash ?? (await dummyHash));

@@ -58,5 +58,29 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 - **What came back:** Build 7 logic, storing of emails registered, generation of tokens per session, complete password hashing,replaced mock API.js with one that fetch and sends.
 - **What was wrong(or nothing):** No login checks , the application accepts pretty much anything that has @ as email, which is normal as nothing is specified how it should look.
 
+### Prompt 2: Build 7 edge-case review
+- **What I asked:** Review and fix the remaining Build 7 implementation against the acceptance criteria and add focused edge-case checks.
+- **What came back:** Defensive password verification and strict HS256 token decoding, plus a regression test for malformed stored hashes.
+- **What was wrong (or "nothing"):** A malformed scrypt record or malformed token base64 could throw or fail inconsistently instead of returning the normal authentication result. The password service now validates scrypt parameters and encoded lengths, and token verification validates base64url plus the signature in raw bytes. Removed an arbitrary 200-character signup/login limit because the Build 7 rule is only "at least 8 characters."
+
+## Build 8
+
+### Prompt 1: refunds, waitlists and booking expiry
+- **What I asked:** Implement the Build 8 refund policy, controllable clock, paid cancellation refunds with compare-and-set, timed waitlist offers, and unpaid hold expiry for the API and website.
+- **What came back:** Pure refund boundaries, mock refund support, persistent waitlist entries/offers, seat-hold and maintenance services, API routes, UI controls, and Build 8 tests.
+- **What was wrong (or "nothing"):** The first review found the OpenAPI preview route placed inside the cancel route object, so it was corrected as a sibling route. The paid-cancellation integration test also needed a future event date after Build 8 began rejecting started events. Expired pending bookings now return `BOOKING_EXPIRED`, and the maintenance job atomically cancels them before releasing seats.
+
+## Build 9
+
+### Prompt 1: signed tickets and staff check-in
+- **What I asked:** Implement ticket signing, paid-booking QR codes, staff-only check-in, forged/duplicate/wrong-event rejection, atomic duplicate prevention, security headers, rate limits, CI, and security documentation.
+- **What came back:** HMAC-SHA256 ticket tokens, a dependency-free QR renderer, check-in service and route, checked-at persistence, security middleware, login/check-in rate limits, CI workflow, and a security checklist.
+- **What was wrong (or "nothing"):** The repository required a real event-id check before duplicate-state reporting so a ticket presented at the wrong event could not be misclassified. The ticket secret is only accepted from `TICKET_SECRET` for real server startup; test servers pass an explicit secret or omit ticket issuance.
+
+### Prompt 2: demo and readiness review
+- **What I asked:** Finish the project for demo readiness, add the missing debugging exercise write-up, startup instructions, a Build 9 demo command, and security/rate-limit regressions.
+- **What came back:** A full in-memory Build 9 demo script, Build 9 startup instructions, a debugging exercise document, and HTTP security/rate-limit tests.
+- **What was wrong (or "nothing"):** The old README omitted `TICKET_SECRET` and the repository had no Build 8 debugging exercise file. Those are now documented, and `npm run demo:build9` provides a repeatable organizer-to-staff check-in path.
+
 
 

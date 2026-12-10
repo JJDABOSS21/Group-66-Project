@@ -52,7 +52,27 @@ CREATE TABLE IF NOT EXISTS bookings (
   charge_id     TEXT,
   created_at    TEXT NOT NULL,
   paid_at       TEXT,
-  cancelled_at  TEXT
+  cancelled_at  TEXT,
+  checked_at    TEXT
+);
+
+CREATE TABLE IF NOT EXISTS waitlist_entries (
+  id          TEXT PRIMARY KEY,
+  tier_id     TEXT NOT NULL REFERENCES ticket_tiers (id) ON DELETE CASCADE,
+  user_id     TEXT NOT NULL,
+  quantity    INTEGER NOT NULL CHECK (typeof(quantity) = 'integer' AND quantity BETWEEN 1 AND 10),
+  joined_at   TEXT NOT NULL,
+  UNIQUE (tier_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS waitlist_offers (
+  id          TEXT PRIMARY KEY,
+  tier_id     TEXT NOT NULL REFERENCES ticket_tiers (id) ON DELETE CASCADE,
+  user_id     TEXT NOT NULL,
+  quantity    INTEGER NOT NULL CHECK (typeof(quantity) = 'integer' AND quantity BETWEEN 1 AND 10),
+  status      TEXT NOT NULL CHECK (status IN ('offered', 'accepted', 'expired')),
+  expires_at  TEXT NOT NULL,
+  created_at  TEXT NOT NULL
 );
 
 CREATE INDEX IF NOT EXISTS ticket_tiers_event_id ON ticket_tiers (event_id);
