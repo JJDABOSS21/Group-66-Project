@@ -6,8 +6,8 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 ## Build 2
 
 ### Prompt 1: Build 2 prompt (docs/build-2.md)
-- **What I asked:**search and filter events by text, city, date range and price; sort by date, price or availability using a merge sort; the backlog written as user stories; your first automated tests.
-- **What came back:**
+- **What I asked:** search and filter events by text, city, date range and price; sort by date, price or availability using a merge sort; the backlog written as user stories; and  automated tests.
+- **What came back:** Search, filter and sort work and never change the original list, date, range and price sorting, and passing automated tests.
 - **What was wrong (or "nothing"):**
 
 
