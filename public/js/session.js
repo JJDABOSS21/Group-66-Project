@@ -56,6 +56,7 @@ export function renderNav() {
   const nav = document.getElementById('nav');
   if (!nav) return;
   const user = getUser();
+  document.getElementById('promo')?.toggleAttribute('hidden', Boolean(user)); // the "log in" strip is for logged-out visitors
   if (!user) {
     nav.replaceChildren(el('a', { href: 'login.html' }, 'Log in or sign up'));
     return;

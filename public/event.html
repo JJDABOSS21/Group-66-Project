@@ -9,10 +9,14 @@
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to event</a>
+    <div id="promo" class="promo-bar"><a href="login.html">Log in</a> to book tickets and manage your bookings.</div>
     <header class="site-header">
-      <div class="container">
-        <a class="site-title" href="index.html">Event Ticketing</a>
-        <nav id="nav" class="site-nav" aria-label="Account"></nav>
+      <div class="header-main">
+        <div class="container header-row">
+          <a class="site-title" href="index.html"><span class="logo-mark" aria-hidden="true"></span>Event Ticketing</a>
+          <nav class="main-nav" aria-label="Main"><a href="index.html">Events</a></nav>
+          <nav id="nav" class="site-nav" aria-label="Account"></nav>
+        </div>
       </div>
     </header>
 
@@ -23,8 +27,28 @@
       </div>
     </main>
 
-    <footer class="container site-footer">
-      <p>Payments are simulated: no real money moves.</p>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <p class="footer-title">Event Ticketing</p>
+          </div>
+          <nav aria-label="Explore">
+            <p class="footer-heading">Explore</p>
+            <ul class="footer-links">
+              <li><a href="index.html">All events</a></li>
+              <li><a href="login.html">Log in or sign up</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Developers">
+            <p class="footer-heading">Developers</p>
+            <ul class="footer-links">
+              <li><a href="docs">API docs</a></li>
+            </ul>
+          </nav>
+        </div>
+        <p class="footer-bar">&copy; 2026 Event Ticketing. Payments are simulated: no real money moves.</p>
+      </div>
     </footer>
   </body>
 </html>

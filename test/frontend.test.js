@@ -6,11 +6,16 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   clampQuantity,
+  dayChipParts,
+  eventDays,
   formatCountdown,
   formatPrice,
+  lagosDayKey,
   lagosToIso,
   maxQuantity,
   parseNaira,
+  POSTER_TONES,
+  posterTone,
 } from '../public/js/ui.js';
 import * as api from '../public/js/api.js';
 import { clearSession, getSession, safeNext, saveSession } from '../public/js/session.js';
@@ -86,6 +91,39 @@ describe('organizer input', () => {
   it('reads a date and time as Nigerian time', () => {
     assert.equal(new Date(lagosToIso('2026-12-12T18:00')).toISOString(), '2026-12-12T17:00:00.000Z');
     assert.equal(lagosToIso(''), undefined);
+  });
+});
+
+describe('day chips', () => {
+  it('reads the calendar day in Nigerian time, not the viewer\'s', () => {
+    assert.equal(lagosDayKey('2026-12-10T10:00:00Z'), '2026-12-10');
+    assert.equal(lagosDayKey('2026-12-05T23:30:00Z'), '2026-12-06'); // 00:30 in Lagos
+    assert.equal(lagosDayKey('2026-12-05T22:59:00Z'), '2026-12-05'); // 23:59 in Lagos
+  });
+
+  it('lists each day with events once, earliest first', () => {
+    const events = [
+      { startsAt: '2026-12-19T20:00:00Z' },
+      { startsAt: '2026-12-05T17:00:00Z' },
+      { startsAt: '2026-12-19T09:00:00Z' },
+    ];
+    assert.deepEqual(eventDays(events), ['2026-12-05', '2026-12-19']);
+    assert.deepEqual(eventDays([]), []);
+  });
+
+  it('splits a day into the words a chip shows', () => {
+    assert.deepEqual(dayChipParts('2026-12-10'), { weekday: 'Thu', day: '10', month: 'Dec' });
+    assert.deepEqual(dayChipParts('2027-01-05'), { weekday: 'Tue', day: '5', month: 'Jan' });
+  });
+});
+
+describe('poster colours', () => {
+  it('always gives the same tone to the same event, inside the palette', () => {
+    assert.equal(posterTone('abc-123'), posterTone('abc-123'));
+    for (const key of ['a', 'b', 'c', '9a183762-6fa0-4a35-bb49-f8e35cd533f3', '', 12345]) {
+      const tone = posterTone(key);
+      assert.ok(Number.isInteger(tone) && tone >= 0 && tone < POSTER_TONES);
+    }
   });
 });
 

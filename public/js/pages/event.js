@@ -13,6 +13,7 @@ import {
   formatPrice,
   MAX_TICKETS_PER_BOOKING,
   maxQuantity,
+  posterTile,
 } from '../ui.js';
 
 // How long seats are held for an unpaid booking. The API has no expiry yet
@@ -345,10 +346,15 @@ function renderEvent(event) {
   pageNotice = el('div');
   tierSection = el('section', { class: 'tiers', 'aria-label': 'Ticket tiers' });
   root.append(
-    el('h1', {}, event.title),
-    el('p', { class: 'meta' }, [
-      el('time', { datetime: event.startsAt }, formatDate(event.startsAt)),
-      ` · ${event.venue}, ${event.city}`,
+    el('div', { class: 'event-hero' }, [
+      posterTile(event),
+      el('div', { class: 'event-hero-info' }, [
+        el('h1', {}, event.title),
+        el('p', { class: 'meta' }, [
+          el('time', { datetime: event.startsAt }, formatDate(event.startsAt)),
+          ` · ${event.venue}, ${event.city}`,
+        ]),
+      ]),
     ]),
     pageNotice,
     tierSection,

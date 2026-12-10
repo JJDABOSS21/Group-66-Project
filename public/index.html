@@ -9,26 +9,36 @@
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to events</a>
+    <div id="promo" class="promo-bar"><a href="login.html">Log in</a> to book tickets and manage your bookings.</div>
     <header class="site-header">
-      <div class="container">
-        <a class="site-title" href="index.html">Event Ticketing</a>
-        <nav id="nav" class="site-nav" aria-label="Account"></nav>
+      <div class="header-main">
+        <div class="container header-row">
+          <a class="site-title" href="index.html"><span class="logo-mark" aria-hidden="true"></span>Event Ticketing</a>
+          <nav class="main-nav" aria-label="Main"><a href="index.html">Events</a></nav>
+          <nav id="nav" class="site-nav" aria-label="Account"></nav>
+        </div>
+      </div>
+      <div class="header-sub">
+        <div class="container header-row">
+          <div class="location-picker">
+            <label for="city" class="visually-hidden">City</label>
+            <select id="city" name="city" form="filters">
+              <option value="">All cities</option>
+            </select>
+          </div>
+        </div>
       </div>
     </header>
 
     <main id="main" class="container">
+      <section id="hero" class="hero" aria-label="Featured event" hidden></section>
+
       <h1>Find an event</h1>
 
       <form id="filters" class="filters" role="search" aria-label="Search events" novalidate>
         <div class="field">
           <label for="q">Search by title or venue</label>
           <input id="q" name="q" type="search" autocomplete="off">
-        </div>
-        <div class="field">
-          <label for="city">City</label>
-          <select id="city" name="city">
-            <option value="">All cities</option>
-          </select>
         </div>
         <div class="field">
           <label for="max-price">Maximum price (₦)</label>
@@ -49,12 +59,34 @@
         </div>
       </form>
 
+      <div id="day-strip" class="day-strip" role="group" aria-label="Show events on a day" hidden></div>
+
       <p id="result-count" class="result-count" role="status"></p>
       <div id="results" aria-busy="true"></div>
     </main>
 
-    <footer class="container site-footer">
-      <p>Payments are simulated: no real money moves. <a href="docs">API docs</a></p>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <p class="footer-title">Event Ticketing</p>
+          </div>
+          <nav aria-label="Explore">
+            <p class="footer-heading">Explore</p>
+            <ul class="footer-links">
+              <li><a href="index.html">All events</a></li>
+              <li><a href="login.html">Log in or sign up</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Developers">
+            <p class="footer-heading">Developers</p>
+            <ul class="footer-links">
+              <li><a href="docs">API docs</a></li>
+            </ul>
+          </nav>
+        </div>
+        <p class="footer-bar">&copy; 2026 Event Ticketing. Payments are simulated: no real money moves.</p>
+      </div>
     </footer>
   </body>
 </html>
