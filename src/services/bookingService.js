@@ -125,7 +125,7 @@ export function createBookingService({ repository, paymentGateway, now = () => n
         );
         if (cancelled) {
           await repository.releaseSeats(cancelled.tierId, cancelled.quantity);
-          if (seatService) await seatService.offerNext(cancelled.tierId, cancelled.quantity);
+          if (seatService) await seatService.offerNext(cancelled.tierId);
         }
         throw new DomainError('BOOKING_EXPIRED', 'This booking hold has expired');
       }
@@ -160,7 +160,7 @@ export function createBookingService({ repository, paymentGateway, now = () => n
         );
         if (!cancelled) throw new DomainError('INVALID_TRANSITION', 'The booking changed while it was being cancelled');
         await repository.releaseSeats(cancelled.tierId, cancelled.quantity);
-        if (seatService) await seatService.offerNext(cancelled.tierId, cancelled.quantity);
+        if (seatService) await seatService.offerNext(cancelled.tierId);
         return toPublicBooking(cancelled);
       }
 
@@ -189,7 +189,7 @@ export function createBookingService({ repository, paymentGateway, now = () => n
           });
         }
         await repository.releaseSeats(refunded.tierId, refunded.quantity);
-        if (seatService) await seatService.offerNext(refunded.tierId, refunded.quantity);
+        if (seatService) await seatService.offerNext(refunded.tierId);
         return { ...toPublicBooking(refunded), refundCents };
       } catch (error) {
         await repository.compareAndSetBookingStatus(refunded.reference, 'refunded', {

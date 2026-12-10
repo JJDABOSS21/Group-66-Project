@@ -136,7 +136,7 @@ async function load() {
         });
         const offerStatus = el('div', { class: 'status-area' });
         return el('li', { class: 'card' }, [
-          el('p', {}, `Offer for 1 seat · expires in ${formatCountdown(seconds)}`),
+          el('p', {}, `Offer pending for ${offer.quantity} ${offer.quantity === 1 ? 'ticket' : 'tickets'} · expires in ${formatCountdown(seconds)}`),
           accept,
           offerStatus,
         ]);

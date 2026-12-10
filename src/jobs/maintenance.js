@@ -21,7 +21,7 @@ export async function runMaintenance({
     if (cancelled) {
       await repository.releaseSeats(cancelled.tierId, cancelled.quantity);
       expiredBookings.push(cancelled);
-      if (seatService) await seatService.offerNext(cancelled.tierId, cancelled.quantity);
+      if (seatService) await seatService.offerNext(cancelled.tierId);
     }
   }
 

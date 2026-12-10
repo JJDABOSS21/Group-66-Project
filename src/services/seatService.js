@@ -1,29 +1,40 @@
-import { DomainError } from '../domain/errors.js';
+import { MAX_TICKETS_PER_BOOKING } from '../domain/validation.js';
 
 export const OFFER_HOLD_MS = 15 * 60 * 1000;
 
 export function createSeatService({ repository, now = () => new Date(), offerHoldMs = OFFER_HOLD_MS }) {
-  async function offerNext(tierId, quantity = 1) {
+  async function offerNext(tierId) {
     const tier = await repository.findTier(tierId);
-    if (!tier || tier.capacity - tier.sold < quantity) return undefined;
+    if (!tier) return [];
 
     const entries = await repository.listWaitlistEntries(tierId);
-    if (entries.length === 0) return undefined;
-    const entry = entries[0];
-    if (!(await repository.reserveSeats(tierId, quantity))) return undefined;
+    const offers = [];
+    let seatsLeft = tier.capacity - tier.sold;
 
-    await repository.removeWaitlistEntry(tierId, entry.userId);
-    const created = now();
-    const offer = {
-      id: `offer_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`,
-      tierId,
-      userId: entry.userId,
-      quantity,
-      status: 'offered',
-      createdAt: created.toISOString(),
-      expiresAt: new Date(created.getTime() + offerHoldMs).toISOString(),
-    };
-    return repository.insertWaitlistOffer(offer);
+    for (const entry of entries) {
+      if (seatsLeft <= 0) break;
+      const offeredQuantity = Math.min(entry.quantity, seatsLeft, MAX_TICKETS_PER_BOOKING);
+      if (!(await repository.reserveSeats(tierId, offeredQuantity))) break;
+      if (!(await repository.removeWaitlistEntry(tierId, entry.userId))) {
+        await repository.releaseSeats(tierId, offeredQuantity);
+        continue;
+      }
+
+      const created = now();
+      const offer = {
+        id: `offer_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`,
+        tierId,
+        userId: entry.userId,
+        quantity: offeredQuantity,
+        status: 'offered',
+        createdAt: created.toISOString(),
+        expiresAt: new Date(created.getTime() + offerHoldMs).toISOString(),
+      };
+      offers.push(await repository.insertWaitlistOffer(offer));
+      seatsLeft -= offeredQuantity;
+    }
+
+    return offers;
   }
 
   async function expireOffer(offer) {
@@ -32,7 +43,7 @@ export function createSeatService({ repository, now = () => new Date(), offerHol
 
     const expired = await repository.updateWaitlistOffer({ ...offer, status: 'expired' });
     await repository.releaseSeats(offer.tierId, offer.quantity);
-    return { expired, next: await offerNext(offer.tierId, offer.quantity) };
+    return { expired, next: await offerNext(offer.tierId) };
   }
 
   async function expireOffersForTier(tierId) {

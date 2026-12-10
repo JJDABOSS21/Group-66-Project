@@ -91,6 +91,61 @@ for (const [name, makeRepository] of Object.entries({ memory: createMemoryReposi
       repository.close();
     });
 
+    it('offers each requested quantity in order and leaves unrequested seats available', async () => {
+      const repository = makeRepository();
+      const clock = createClock('2026-12-01T12:00:00Z');
+      const seatService = createSeatService({ repository, now: () => clock.now() });
+      const waitlist = createWaitlistService({ repository, now: () => clock.now(), seatService });
+      const events = createEventService({ repository });
+      const bookings = createBookingService({ repository, paymentGateway: createMockPaymentGateway(), now: () => clock.now(), seatService });
+      const event = await events.createEvent('org', { title: 'T', city: 'Lagos', startsAt: '2026-12-11T12:00:00Z' });
+      const tier = await events.addTier('org', event.id, { name: 'G', priceCents: 100, capacity: 5 });
+      await events.publishEvent('org', event.id);
+      const sold = await bookings.book('buyer', { tierId: tier.id, quantity: 5 });
+      await bookings.pay('buyer', sold.reference, { paymentToken: 'tok_success' });
+      await waitlist.join('a', { tierId: tier.id, quantity: 2 });
+      await waitlist.join('b', { tierId: tier.id, quantity: 1 });
+
+      await bookings.cancel('buyer', sold.reference);
+
+      const [offerA] = await waitlist.listOffers('a');
+      const [offerB] = await waitlist.listOffers('b');
+      assert.equal(offerA.quantity, 2);
+      assert.equal(offerB.quantity, 1);
+      assert.equal((await events.getEvent(undefined, event.id)).tiers[0].seatsLeft, 2);
+      assert.equal((await events.searchPublishedEvents())[0].seatsLeft, 2);
+      repository.close();
+    });
+
+    it('caps a waitlist offer at the seats left, up to 10 requested tickets', async () => {
+      const repository = makeRepository();
+      const clock = createClock('2026-12-01T12:00:00Z');
+      const seatService = createSeatService({ repository, now: () => clock.now() });
+      const waitlist = createWaitlistService({ repository, now: () => clock.now(), seatService });
+      const events = createEventService({ repository });
+      const bookings = createBookingService({ repository, paymentGateway: createMockPaymentGateway(), now: () => clock.now(), seatService });
+      const event = await events.createEvent('org', { title: 'T', city: 'Lagos', startsAt: '2026-12-11T12:00:00Z' });
+      const tier = await events.addTier('org', event.id, { name: 'G', priceCents: 100, capacity: 5 });
+      await events.publishEvent('org', event.id);
+      const sold = await bookings.book('buyer', { tierId: tier.id, quantity: 5 });
+      await bookings.pay('buyer', sold.reference, { paymentToken: 'tok_success' });
+      await assert.rejects(
+        waitlist.join('too-many', { tierId: tier.id, quantity: 11 }),
+        (error) => error.code === 'VALIDATION',
+      );
+      await waitlist.join('a', { tierId: tier.id, quantity: 4 });
+      await waitlist.join('b', { tierId: tier.id, quantity: 2 });
+
+      await bookings.cancel('buyer', sold.reference);
+
+      const [offerA] = await waitlist.listOffers('a');
+      const [offerB] = await waitlist.listOffers('b');
+      assert.equal(offerA.quantity, 4);
+      assert.equal(offerB.quantity, 1);
+      assert.equal((await events.getEvent(undefined, event.id)).tiers[0].seatsLeft, 0);
+      repository.close();
+    });
+
     it('expires an unpaid hold once and then offers its seats', async () => {
       const repository = makeRepository();
       const clock = createClock('2026-12-01T12:00:00Z');

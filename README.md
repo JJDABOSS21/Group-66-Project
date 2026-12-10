@@ -196,8 +196,9 @@ npm start
 
 Open `http://localhost:3000/login.html`, create an organizer and an attendee,
 publish an event, pay for a booking, and open My tickets to see the signed ticket
-code. Create a staff account, open `http://localhost:3000/checkin.html`, enter
-the event id and ticket code, and scan it once. A second scan is rejected.
+code. Create a staff account, open `http://localhost:3000/checkin.html`, select
+the event, then scan the ticket QR code or enter its code manually. A
+second scan is rejected.
 
 A new secret logs everyone out, so keep the same one if you want logins to survive
 a restart. Open http://localhost:3000/login.html, sign up as an organizer, publish
