@@ -6,14 +6,10 @@ Every time you give an AI tool a significant prompt, add an entry. Three lines e
 ## Build 2
 
 ### Prompt 1: Build 2 prompt (docs/build-2.md)
-- **What I asked:**
+- **What I asked:**search and filter events by text, city, date range and price; sort by date, price or availability using a merge sort; the backlog written as user stories; your first automated tests.
 - **What came back:**
 - **What was wrong (or "nothing"):**
 
-### Prompt 2:
-- **What I asked:**
-- **What came back:**
-- **What was wrong (or "nothing"):**
 
 ## Build 3
 
